@@ -1,0 +1,637 @@
+export const skills = [
+  {
+    "id": "algorithmic-art",
+    "name": "algorithmic-art",
+    "category": "design",
+    "publisher": "Anthropic",
+    "summary": "用参数和随机种子探索生成式图形，适合交互艺术小样。",
+    "tags": [
+      "p5.js",
+      "生成艺术"
+    ],
+    "caution": "先确认素材与算法原创性。",
+    "platforms": [
+      "Claude Code"
+    ],
+    "source": "https://github.com/anthropics/skills/blob/6e83444ffacecd38b93d1be8381967de84a427f6/skills/algorithmic-art/SKILL.md",
+    "license": "Apache-2.0",
+    "licenseUrl": "https://github.com/anthropics/skills/blob/6e83444ffacecd38b93d1be8381967de84a427f6/skills/algorithmic-art/LICENSE.txt",
+    "featured": false,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "canvas-design",
+    "name": "canvas-design",
+    "category": "design",
+    "publisher": "Anthropic",
+    "summary": "设计适合导出的海报、封面和静态平面构图。",
+    "tags": [
+      "海报",
+      "视觉"
+    ],
+    "caution": "图像与字体仍需核对使用权。",
+    "platforms": [
+      "Claude Code"
+    ],
+    "source": "https://github.com/anthropics/skills/blob/6e83444ffacecd38b93d1be8381967de84a427f6/skills/canvas-design/SKILL.md",
+    "license": "Apache-2.0",
+    "licenseUrl": "https://github.com/anthropics/skills/blob/6e83444ffacecd38b93d1be8381967de84a427f6/skills/canvas-design/LICENSE.txt",
+    "featured": false,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "frontend-design",
+    "name": "frontend-design",
+    "category": "design",
+    "publisher": "Anthropic",
+    "summary": "把网页需求变成风格明确、可实现的界面。",
+    "tags": [
+      "前端",
+      "UI",
+      "网页"
+    ],
+    "caution": "发布前实测键盘操作和手机布局。",
+    "platforms": [
+      "Claude Code"
+    ],
+    "source": "https://github.com/anthropics/skills/blob/6e83444ffacecd38b93d1be8381967de84a427f6/skills/frontend-design/SKILL.md",
+    "license": "Apache-2.0",
+    "licenseUrl": "https://github.com/anthropics/skills/blob/6e83444ffacecd38b93d1be8381967de84a427f6/skills/frontend-design/LICENSE.txt",
+    "featured": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "internal-comms",
+    "name": "internal-comms",
+    "category": "writing",
+    "publisher": "Anthropic",
+    "summary": "组织项目状态、团队公告和内部问答。",
+    "tags": [
+      "简报",
+      "公告"
+    ],
+    "caution": "生成后仍需人工确认收件范围和事实。",
+    "platforms": [
+      "Claude Code"
+    ],
+    "source": "https://github.com/anthropics/skills/blob/6e83444ffacecd38b93d1be8381967de84a427f6/skills/internal-comms/SKILL.md",
+    "license": "Apache-2.0",
+    "licenseUrl": "https://github.com/anthropics/skills/blob/6e83444ffacecd38b93d1be8381967de84a427f6/skills/internal-comms/LICENSE.txt",
+    "featured": false,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "skill-creator",
+    "name": "skill-creator",
+    "category": "writing",
+    "publisher": "Anthropic",
+    "summary": "编写、试验和迭代可重复使用的 Agent Skill。",
+    "tags": [
+      "SKILL.md",
+      "评估"
+    ],
+    "caution": "只在隔离环境运行来源不明的脚本。",
+    "platforms": [
+      "Claude Code"
+    ],
+    "source": "https://github.com/anthropics/skills/blob/6e83444ffacecd38b93d1be8381967de84a427f6/skills/skill-creator/SKILL.md",
+    "license": "Apache-2.0",
+    "licenseUrl": "https://github.com/anthropics/skills/blob/6e83444ffacecd38b93d1be8381967de84a427f6/skills/skill-creator/LICENSE.txt",
+    "featured": false,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "theme-factory",
+    "name": "theme-factory",
+    "category": "design",
+    "publisher": "Anthropic",
+    "summary": "为文档或小型作品建立统一的字体与配色。",
+    "tags": [
+      "排版",
+      "主题"
+    ],
+    "caution": "另行核对字体许可和文字对比度。",
+    "platforms": [
+      "Claude Code"
+    ],
+    "source": "https://github.com/anthropics/skills/blob/6e83444ffacecd38b93d1be8381967de84a427f6/skills/theme-factory/SKILL.md",
+    "license": "Apache-2.0",
+    "licenseUrl": "https://github.com/anthropics/skills/blob/6e83444ffacecd38b93d1be8381967de84a427f6/skills/theme-factory/LICENSE.txt",
+    "featured": false,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "webapp-testing",
+    "name": "webapp-testing",
+    "category": "dev",
+    "publisher": "Anthropic",
+    "summary": "用浏览器测试常见页面流程并记录可复查的结果。",
+    "tags": [
+      "Playwright",
+      "浏览器测试"
+    ],
+    "caution": "仅测试自有或获授权的应用。",
+    "platforms": [
+      "Claude Code"
+    ],
+    "source": "https://github.com/anthropics/skills/blob/6e83444ffacecd38b93d1be8381967de84a427f6/skills/webapp-testing/SKILL.md",
+    "license": "Apache-2.0",
+    "licenseUrl": "https://github.com/anthropics/skills/blob/6e83444ffacecd38b93d1be8381967de84a427f6/skills/webapp-testing/LICENSE.txt",
+    "featured": false,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "slack-gif-creator",
+    "name": "slack-gif-creator",
+    "category": "design",
+    "publisher": "Anthropic",
+    "summary": "制作适合聊天场景的轻量动画 GIF。",
+    "tags": [
+      "动图",
+      "GIF"
+    ],
+    "caution": "使用可公开分享的素材。",
+    "platforms": [
+      "Claude Code"
+    ],
+    "source": "https://github.com/anthropics/skills/blob/6e83444ffacecd38b93d1be8381967de84a427f6/skills/slack-gif-creator/SKILL.md",
+    "license": "Apache-2.0",
+    "licenseUrl": "https://github.com/anthropics/skills/blob/6e83444ffacecd38b93d1be8381967de84a427f6/skills/slack-gif-creator/LICENSE.txt",
+    "featured": false,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "brainstorming",
+    "name": "brainstorming",
+    "category": "writing",
+    "publisher": "Superpowers",
+    "summary": "先澄清目标、约束和取舍，再进入实现。",
+    "tags": [
+      "设计讨论",
+      "需求"
+    ],
+    "caution": "小改动不必照搬完整流程。",
+    "platforms": [
+      "Codex",
+      "Claude Code"
+    ],
+    "source": "https://github.com/obra/superpowers/blob/22f0b463e7a5e579904dd6211a520321035526f7/skills/brainstorming/SKILL.md",
+    "license": "MIT",
+    "licenseUrl": "https://github.com/obra/superpowers/blob/22f0b463e7a5e579904dd6211a520321035526f7/LICENSE",
+    "featured": false,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "writing-plans",
+    "name": "writing-plans",
+    "category": "writing",
+    "publisher": "Superpowers",
+    "summary": "把设计拆为能独立验证的实现步骤。",
+    "tags": [
+      "计划",
+      "路线图"
+    ],
+    "caution": "先确认范围和验收标准。",
+    "platforms": [
+      "Codex",
+      "Claude Code"
+    ],
+    "source": "https://github.com/obra/superpowers/blob/22f0b463e7a5e579904dd6211a520321035526f7/skills/writing-plans/SKILL.md",
+    "license": "MIT",
+    "licenseUrl": "https://github.com/obra/superpowers/blob/22f0b463e7a5e579904dd6211a520321035526f7/LICENSE",
+    "featured": false,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "test-driven-development",
+    "name": "test-driven-development",
+    "category": "dev",
+    "publisher": "Superpowers",
+    "summary": "先写失败测试，再实现最小改动并验证。",
+    "tags": [
+      "TDD",
+      "测试"
+    ],
+    "caution": "依赖项目已有可运行的测试环境。",
+    "platforms": [
+      "Codex",
+      "Claude Code"
+    ],
+    "source": "https://github.com/obra/superpowers/blob/22f0b463e7a5e579904dd6211a520321035526f7/skills/test-driven-development/SKILL.md",
+    "license": "MIT",
+    "licenseUrl": "https://github.com/obra/superpowers/blob/22f0b463e7a5e579904dd6211a520321035526f7/LICENSE",
+    "featured": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "systematic-debugging",
+    "name": "systematic-debugging",
+    "category": "dev",
+    "publisher": "Superpowers",
+    "summary": "先复现问题并定位根因，再提高修复把握。",
+    "tags": [
+      "排错",
+      "回归"
+    ],
+    "caution": "适合普通代码和自有系统故障排查。",
+    "platforms": [
+      "Codex",
+      "Claude Code"
+    ],
+    "source": "https://github.com/obra/superpowers/blob/22f0b463e7a5e579904dd6211a520321035526f7/skills/systematic-debugging/SKILL.md",
+    "license": "MIT",
+    "licenseUrl": "https://github.com/obra/superpowers/blob/22f0b463e7a5e579904dd6211a520321035526f7/LICENSE",
+    "featured": false,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "verification-before-completion",
+    "name": "verification-before-completion",
+    "category": "dev",
+    "publisher": "Superpowers",
+    "summary": "用新的检查结果证明修复或任务确已完成。",
+    "tags": [
+      "测试",
+      "验收"
+    ],
+    "caution": "不要用旧日志代替最新结果。",
+    "platforms": [
+      "Codex",
+      "Claude Code"
+    ],
+    "source": "https://github.com/obra/superpowers/blob/22f0b463e7a5e579904dd6211a520321035526f7/skills/verification-before-completion/SKILL.md",
+    "license": "MIT",
+    "licenseUrl": "https://github.com/obra/superpowers/blob/22f0b463e7a5e579904dd6211a520321035526f7/LICENSE",
+    "featured": false,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "requesting-code-review",
+    "name": "requesting-code-review",
+    "category": "dev",
+    "publisher": "Superpowers",
+    "summary": "组织变更背景和审查重点，再发起代码审查。",
+    "tags": [
+      "审查",
+      "评审"
+    ],
+    "caution": "分享代码前检查仓库权限。",
+    "platforms": [
+      "Codex",
+      "Claude Code"
+    ],
+    "source": "https://github.com/obra/superpowers/blob/22f0b463e7a5e579904dd6211a520321035526f7/skills/requesting-code-review/SKILL.md",
+    "license": "MIT",
+    "licenseUrl": "https://github.com/obra/superpowers/blob/22f0b463e7a5e579904dd6211a520321035526f7/LICENSE",
+    "featured": false,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "receiving-code-review",
+    "name": "receiving-code-review",
+    "category": "dev",
+    "publisher": "Superpowers",
+    "summary": "把审查意见分成可执行修改、待确认问题和无需改动。",
+    "tags": [
+      "Review",
+      "审查"
+    ],
+    "caution": "不因为评论者说了就自动修改。",
+    "platforms": [
+      "Codex",
+      "Claude Code"
+    ],
+    "source": "https://github.com/obra/superpowers/blob/22f0b463e7a5e579904dd6211a520321035526f7/skills/receiving-code-review/SKILL.md",
+    "license": "MIT",
+    "licenseUrl": "https://github.com/obra/superpowers/blob/22f0b463e7a5e579904dd6211a520321035526f7/LICENSE",
+    "featured": false,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "using-git-worktrees",
+    "name": "using-git-worktrees",
+    "category": "dev",
+    "publisher": "Superpowers",
+    "summary": "用独立工作树隔离不同功能分支。",
+    "tags": [
+      "Git",
+      "分支"
+    ],
+    "caution": "操作前确认当前分支和未提交更改。",
+    "platforms": [
+      "Codex",
+      "Claude Code"
+    ],
+    "source": "https://github.com/obra/superpowers/blob/22f0b463e7a5e579904dd6211a520321035526f7/skills/using-git-worktrees/SKILL.md",
+    "license": "MIT",
+    "licenseUrl": "https://github.com/obra/superpowers/blob/22f0b463e7a5e579904dd6211a520321035526f7/LICENSE",
+    "featured": false,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "finishing-a-development-branch",
+    "name": "finishing-a-development-branch",
+    "category": "dev",
+    "publisher": "Superpowers",
+    "summary": "验证完成的开发分支，明确后续交付路径。",
+    "tags": [
+      "Git",
+      "合并",
+      "交付"
+    ],
+    "caution": "合并或清理前保留用户未提交更改。",
+    "platforms": [
+      "Codex",
+      "Claude Code"
+    ],
+    "source": "https://github.com/obra/superpowers/blob/22f0b463e7a5e579904dd6211a520321035526f7/skills/finishing-a-development-branch/SKILL.md",
+    "license": "MIT",
+    "licenseUrl": "https://github.com/obra/superpowers/blob/22f0b463e7a5e579904dd6211a520321035526f7/LICENSE",
+    "featured": false,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "huggingface-datasets",
+    "name": "huggingface-datasets",
+    "category": "research",
+    "publisher": "Hugging Face",
+    "summary": "把机器学习数据集整理成有说明、划分和基本检查的成果。",
+    "tags": [
+      "数据集",
+      "Dataset"
+    ],
+    "caution": "发布前检查数据许可与个人信息。",
+    "platforms": [
+      "Codex",
+      "Claude Code",
+      "Gemini CLI",
+      "Cursor"
+    ],
+    "source": "https://github.com/huggingface/skills/blob/b76dfd959d2b2efdd4ccd385df702a962b659cf2/skills/huggingface-datasets/SKILL.md",
+    "license": "Apache-2.0",
+    "licenseUrl": "https://github.com/huggingface/skills/blob/b76dfd959d2b2efdd4ccd385df702a962b659cf2/LICENSE",
+    "featured": false,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "huggingface-papers",
+    "name": "huggingface-papers",
+    "category": "research",
+    "publisher": "Hugging Face",
+    "summary": "查找和整理 Hugging Face 上的论文与研究线索。",
+    "tags": [
+      "论文",
+      "文献"
+    ],
+    "caution": "关键结论应回到原论文核实。",
+    "platforms": [
+      "Codex",
+      "Claude Code",
+      "Gemini CLI",
+      "Cursor"
+    ],
+    "source": "https://github.com/huggingface/skills/blob/b76dfd959d2b2efdd4ccd385df702a962b659cf2/skills/huggingface-papers/SKILL.md",
+    "license": "Apache-2.0",
+    "licenseUrl": "https://github.com/huggingface/skills/blob/b76dfd959d2b2efdd4ccd385df702a962b659cf2/LICENSE",
+    "featured": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "transformers-js",
+    "name": "transformers-js",
+    "category": "research",
+    "publisher": "Hugging Face",
+    "summary": "为 JavaScript 应用选择并接入 Transformers.js 模型。",
+    "tags": [
+      "机器学习",
+      "推理"
+    ],
+    "caution": "模型许可证和浏览器资源占用分别核对。",
+    "platforms": [
+      "Codex",
+      "Claude Code",
+      "Gemini CLI",
+      "Cursor"
+    ],
+    "source": "https://github.com/huggingface/skills/blob/b76dfd959d2b2efdd4ccd385df702a962b659cf2/skills/transformers-js/SKILL.md",
+    "license": "Apache-2.0",
+    "licenseUrl": "https://github.com/huggingface/skills/blob/b76dfd959d2b2efdd4ccd385df702a962b659cf2/LICENSE",
+    "featured": false,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "huggingface-gradio",
+    "name": "huggingface-gradio",
+    "category": "dev",
+    "publisher": "Hugging Face",
+    "summary": "用 Gradio 做交互式机器学习演示。",
+    "tags": [
+      "Python",
+      "界面",
+      "原型"
+    ],
+    "caution": "公开演示前移除密钥和私有样本。",
+    "platforms": [
+      "Codex",
+      "Claude Code",
+      "Gemini CLI",
+      "Cursor"
+    ],
+    "source": "https://github.com/huggingface/skills/blob/b76dfd959d2b2efdd4ccd385df702a962b659cf2/skills/huggingface-gradio/SKILL.md",
+    "license": "Apache-2.0",
+    "licenseUrl": "https://github.com/huggingface/skills/blob/b76dfd959d2b2efdd4ccd385df702a962b659cf2/LICENSE",
+    "featured": false,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "huggingface-spaces",
+    "name": "huggingface-spaces",
+    "category": "dev",
+    "publisher": "Hugging Face",
+    "summary": "整理和交付可在 Hugging Face Spaces 查看或运行的演示。",
+    "tags": [
+      "部署",
+      "Demo"
+    ],
+    "caution": "推送前确认可见性和运行资源。",
+    "platforms": [
+      "Codex",
+      "Claude Code",
+      "Gemini CLI",
+      "Cursor"
+    ],
+    "source": "https://github.com/huggingface/skills/blob/b76dfd959d2b2efdd4ccd385df702a962b659cf2/skills/huggingface-spaces/SKILL.md",
+    "license": "Apache-2.0",
+    "licenseUrl": "https://github.com/huggingface/skills/blob/b76dfd959d2b2efdd4ccd385df702a962b659cf2/LICENSE",
+    "featured": false,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "huggingface-trackio",
+    "name": "huggingface-trackio",
+    "category": "research",
+    "publisher": "Hugging Face",
+    "summary": "记录和比较训练实验的指标。",
+    "tags": [
+      "实验",
+      "指标",
+      "数据"
+    ],
+    "caution": "只记录允许上传的实验数据。",
+    "platforms": [
+      "Codex",
+      "Claude Code",
+      "Gemini CLI",
+      "Cursor"
+    ],
+    "source": "https://github.com/huggingface/skills/blob/b76dfd959d2b2efdd4ccd385df702a962b659cf2/skills/huggingface-trackio/SKILL.md",
+    "license": "Apache-2.0",
+    "licenseUrl": "https://github.com/huggingface/skills/blob/b76dfd959d2b2efdd4ccd385df702a962b659cf2/LICENSE",
+    "featured": false,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "expo-native-ui",
+    "name": "expo-native-ui",
+    "category": "design",
+    "publisher": "Expo",
+    "summary": "设计符合移动端交互习惯的 Expo 原生界面。",
+    "tags": [
+      "React",
+      "Native",
+      "手机"
+    ],
+    "caution": "在 iOS 和 Android 真机上分别核对。",
+    "platforms": [
+      "Agent Skills"
+    ],
+    "source": "https://github.com/expo/skills/blob/1223b9b2e3e2081f6728369472601990515d9c58/plugins/expo/skills/expo-native-ui/SKILL.md",
+    "license": "MIT",
+    "licenseUrl": "https://github.com/expo/skills/blob/1223b9b2e3e2081f6728369472601990515d9c58/LICENSE",
+    "featured": true,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "expo-router",
+    "name": "expo-router",
+    "category": "dev",
+    "publisher": "Expo",
+    "summary": "组织 Expo 应用的页面、布局和导航。",
+    "tags": [
+      "路由",
+      "React",
+      "Native"
+    ],
+    "caution": "确认项目所用的 Expo SDK 版本。",
+    "platforms": [
+      "Agent Skills"
+    ],
+    "source": "https://github.com/expo/skills/blob/1223b9b2e3e2081f6728369472601990515d9c58/plugins/expo/skills/expo-router/SKILL.md",
+    "license": "MIT",
+    "licenseUrl": "https://github.com/expo/skills/blob/1223b9b2e3e2081f6728369472601990515d9c58/LICENSE",
+    "featured": false,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "expo-data-fetching",
+    "name": "expo-data-fetching",
+    "category": "dev",
+    "publisher": "Expo",
+    "summary": "处理 Expo 应用的请求、加载和错误状态。",
+    "tags": [
+      "网络请求",
+      "缓存"
+    ],
+    "caution": "开发和生产环境分开配置。",
+    "platforms": [
+      "Agent Skills"
+    ],
+    "source": "https://github.com/expo/skills/blob/1223b9b2e3e2081f6728369472601990515d9c58/plugins/expo/skills/expo-data-fetching/SKILL.md",
+    "license": "MIT",
+    "licenseUrl": "https://github.com/expo/skills/blob/1223b9b2e3e2081f6728369472601990515d9c58/LICENSE",
+    "featured": false,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "expo-animation",
+    "name": "expo-animation",
+    "category": "design",
+    "publisher": "Expo",
+    "summary": "规划移动端的转场与交互动画。",
+    "tags": [
+      "动效",
+      "React",
+      "Native"
+    ],
+    "caution": "留意系统减少动态效果设置。",
+    "platforms": [
+      "Agent Skills"
+    ],
+    "source": "https://github.com/expo/skills/blob/1223b9b2e3e2081f6728369472601990515d9c58/plugins/expo/skills/expo-animation/SKILL.md",
+    "license": "MIT",
+    "licenseUrl": "https://github.com/expo/skills/blob/1223b9b2e3e2081f6728369472601990515d9c58/LICENSE",
+    "featured": false,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "expo-design-system",
+    "name": "expo-design-system",
+    "category": "design",
+    "publisher": "Expo",
+    "summary": "将字号、颜色和页面部件整理成可复用设计系统。",
+    "tags": [
+      "组件",
+      "UI"
+    ],
+    "caution": "从小范围组件开始，避免提前抽象。",
+    "platforms": [
+      "Agent Skills"
+    ],
+    "source": "https://github.com/expo/skills/blob/1223b9b2e3e2081f6728369472601990515d9c58/plugins/expo/skills/expo-design-system/SKILL.md",
+    "license": "MIT",
+    "licenseUrl": "https://github.com/expo/skills/blob/1223b9b2e3e2081f6728369472601990515d9c58/LICENSE",
+    "featured": false,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "expo-upgrade",
+    "name": "expo-upgrade",
+    "category": "dev",
+    "publisher": "Expo",
+    "summary": "规划 Expo SDK 升级，检查依赖和迁移风险。",
+    "tags": [
+      "升级",
+      "依赖"
+    ],
+    "caution": "备份当前工作，并用实际设备验证。",
+    "platforms": [
+      "Agent Skills"
+    ],
+    "source": "https://github.com/expo/skills/blob/1223b9b2e3e2081f6728369472601990515d9c58/plugins/expo/skills/expo-upgrade/SKILL.md",
+    "license": "MIT",
+    "licenseUrl": "https://github.com/expo/skills/blob/1223b9b2e3e2081f6728369472601990515d9c58/LICENSE",
+    "featured": false,
+    "checked": "2026-12-03"
+  },
+  {
+    "id": "shadcn",
+    "name": "shadcn",
+    "category": "design",
+    "publisher": "shadcn",
+    "summary": "在已有前端项目里选用、配置和验证 shadcn/ui 组件。",
+    "tags": [
+      "React",
+      "UI",
+      "组件"
+    ],
+    "caution": "先核对项目现有的组件库和主题约定。",
+    "platforms": [
+      "Agent Skills"
+    ],
+    "source": "https://github.com/shadcn-ui/ui/blob/4057453399be6b9737a1645da46a78acc415c93a/skills/shadcn/SKILL.md",
+    "license": "MIT",
+    "licenseUrl": "https://github.com/shadcn-ui/ui/blob/4057453399be6b9737a1645da46a78acc415c93a/LICENSE.md",
+    "featured": true,
+    "checked": "2026-12-03"
+  }
+];

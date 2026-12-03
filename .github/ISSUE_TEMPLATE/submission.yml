@@ -1,0 +1,36 @@
+name: 推荐开源技能
+description: 提交有公开上游和明确开源许可证的 Agent Skill
+title: "[推荐] "
+body:
+  - type: input
+    id: name
+    attributes:
+      label: 技能名称
+    validations:
+      required: true
+  - type: input
+    id: upstream
+    attributes:
+      label: 上游 SKILL.md 链接
+    validations:
+      required: true
+  - type: input
+    id: license
+    attributes:
+      label: 许可证名称和链接
+    validations:
+      required: true
+  - type: textarea
+    id: value
+    attributes:
+      label: 它解决什么问题？支持哪些工具？
+      description: 也可以说明依赖、权限和你实际试过的环境。
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: 公开反馈确认
+      options:
+        - label: 我没有在此提交密钥、私人资料或未授权的代码。
+          required: true

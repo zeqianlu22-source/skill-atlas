@@ -1,0 +1,17 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { filter, sort, issueUrl, pageFor } from '../catalog.mjs';
+import { skills } from '../data.mjs';
+const sample = [
+ {name:'UI Craft',summary:'网页设计',category:'design',platforms:['Codex'],publisher:'Example',tags:['React'], featured:true},
+ {name:'API Test',summary:'接口测试',category:'dev',platforms:['Claude Code'],publisher:'Example',tags:['React']},
+ {name:'Other UI',summary:'网页设计',category:'dev',platforms:['Codex'],publisher:'Example',tags:[]}
+];
+test('Chinese keywords and normalized Latin terms combine across fields',()=>assert.deepEqual(filter(sample,{query:'网页　ＲＥＡＣＴ'}).map(x=>x.name),['UI Craft']));
+test('platform and category intersect with search',()=>assert.deepEqual(filter(sample,{query:'UI',category:'dev',platform:'Codex'}).map(x=>x.name),['Other UI']));
+test('missing query returns no results without throwing',()=>assert.deepEqual(filter(sample,{query:'无匹配'}),[]));
+test('sort does not mutate data',()=>{ assert.equal(sort(sample,'name')[0].name,'API Test'); assert.equal(sample[0].name,'UI Craft'); });
+test('pagination clamps out-of-range current page',()=>assert.deepEqual(pageFor(sample,11,2),{items:[sample[2]],page:2,pages:2}));
+test('empty result stays on page one',()=>assert.deepEqual(pageFor([],9,2),{items:[],page:1,pages:1}));
+test('feedback uses the approved repository and an allowlisted issue template',()=>{const u=new URL(issueUrl('correction','UI & Docs')); assert.equal(u.origin,'https://github.com');assert.equal(u.pathname,'/zeqianlu22-source/skill-atlas/issues/new');assert.equal(u.searchParams.get('template'),'correction.yml');assert.equal(u.searchParams.get('title'),'[纠错] UI & Docs');assert.throws(()=>issueUrl('bad'));});
+test('catalogue has 24+ distinct verified upstream paths with no external script install',()=>{assert.ok(skills.length>=24);assert.equal(new Set(skills.map(s=>s.id)).size,skills.length); for(const s of skills){assert.match(s.source,/^https:\/\/github\.com\/[^/]+\/[^/]+\/blob\/[0-9a-f]{40}\/.+\/SKILL\.md$/);assert.match(s.license,/^(MIT|Apache-2.0|BSD-3-Clause)$/);assert.ok(s.licenseUrl.startsWith('https://github.com/'));assert.ok(s.summary && s.caution);}});

@@ -1,0 +1,27 @@
+export const repo = 'https://github.com/zeqianlu22-source/skill-atlas';
+const norm = value => String(value ?? '').normalize('NFKC').toLocaleLowerCase();
+export function filter(items, {query='',category='',platform=''} = {}) {
+  const terms=norm(query).trim().split(/\s+/).filter(Boolean);
+  return items.filter(item => {
+    if(category && category!==item.category) return false;
+    if(platform && !item.platforms.includes(platform)) return false;
+    const words=norm([item.name,item.publisher,item.summary,item.license,...item.tags,...item.platforms].join(' '));
+    return terms.every(term => words.includes(term));
+  });
+}
+export function sort(items, order='featured') {
+  const name=(a,b)=>a.name.localeCompare(b.name,'en');
+  return [...items].sort(order==='name'?name:order==='recent'?(a,b)=>(b.checked??'').localeCompare(a.checked??'')||name(a,b):(a,b)=>Number(!!b.featured)-Number(!!a.featured)||name(a,b));
+}
+export function pageFor(items, requested=1, size=9) {
+  const pages=Math.max(1,Math.ceil(items.length/size)), page=Math.max(1,Math.min(pages,Math.trunc(requested)||1));
+  return {items:items.slice((page-1)*size,page*size),page,pages};
+}
+export function issueUrl(kind,title='') {
+  const templates=new Map([['correction',['correction.yml','[纠错]']],['submission',['submission.yml','[推荐]']],['feedback',['feedback.yml','[反馈]']]]);
+  if(!templates.has(kind)) throw new TypeError('Unknown feedback type');
+  const [template,prefix]=templates.get(kind), u=new URL(repo+'/issues/new');
+  u.searchParams.set('template',template);
+  if(title)u.searchParams.set('title',prefix+' '+title.slice(0,120));
+  return u.href;
+}
