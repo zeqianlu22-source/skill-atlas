@@ -15,3 +15,27 @@ test('pagination clamps out-of-range current page',()=>assert.deepEqual(pageFor(
 test('empty result stays on page one',()=>assert.deepEqual(pageFor([],9,2),{items:[],page:1,pages:1}));
 test('feedback uses the approved repository and an allowlisted issue template',()=>{const u=new URL(issueUrl('correction','UI & Docs')); assert.equal(u.origin,'https://github.com');assert.equal(u.pathname,'/zeqianlu22-source/skill-atlas/issues/new');assert.equal(u.searchParams.get('template'),'correction.yml');assert.equal(u.searchParams.get('title'),'[纠错] UI & Docs');assert.throws(()=>issueUrl('bad'));});
 test('catalogue has 24+ distinct verified upstream paths with no external script install',()=>{assert.ok(skills.length>=24);assert.equal(new Set(skills.map(s=>s.id)).size,skills.length); for(const s of skills){assert.match(s.source,/^https:\/\/github\.com\/[^/]+\/[^/]+\/blob\/[0-9a-f]{40}\/.+\/SKILL\.md$/);assert.match(s.license,/^(MIT|Apache-2.0|BSD-3-Clause)$/);assert.ok(s.licenseUrl.startsWith('https://github.com/'));assert.ok(s.summary && s.caution);}});
+
+
+test('task phrases find existing skills without extra categories', () => {
+  for (const [query, id, category, platform] of [
+    ['做网页', 'frontend-design', 'design', 'Claude Code'],
+    ['测试网页', 'webapp-testing', 'dev', 'Claude Code'],
+    ['查论文', 'huggingface-papers', 'research', 'Codex'],
+    ['查文献', 'huggingface-papers', 'research', 'Codex'],
+    ['调试代码', 'systematic-debugging', 'dev', 'Codex'],
+    ['手机界面', 'expo-native-ui', 'design', 'Codex'],
+    ['动效', 'expo-animation', 'design', 'Codex'],
+    ['设计系统', 'expo-design-system', 'design', 'Codex'],
+  ]) {
+    assert.ok(filter(skills, {query, category, platform}).some(skill => skill.id === id), query);
+  }
+});
+test('Expo published platform support preserves the original format filter', () => {
+  for (const platform of ['Codex', 'Claude Code', 'Agent Skills']) {
+    const ids = filter(skills, {platform}).filter(skill => skill.publisher === 'Expo').map(skill => skill.id);
+    for (const id of ['expo-native-ui', 'expo-router', 'expo-data-fetching', 'expo-animation', 'expo-design-system', 'expo-upgrade']) {
+      assert.ok(ids.includes(id), platform + ': ' + id);
+    }
+  }
+});

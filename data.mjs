@@ -48,7 +48,8 @@ export const skills = [
     "tags": [
       "前端",
       "UI",
-      "网页"
+      "网页",
+      "做网页"
     ],
     "caution": "发布前实测键盘操作和手机布局。",
     "platforms": [
@@ -128,7 +129,8 @@ export const skills = [
     "summary": "用浏览器测试常见页面流程并记录可复查的结果。",
     "tags": [
       "Playwright",
-      "浏览器测试"
+      "浏览器测试",
+      "测试网页"
     ],
     "caution": "仅测试自有或获授权的应用。",
     "platforms": [
@@ -231,7 +233,8 @@ export const skills = [
     "summary": "先复现问题并定位根因，再提高修复把握。",
     "tags": [
       "排错",
-      "回归"
+      "回归",
+      "调试代码"
     ],
     "caution": "适合普通代码和自有系统故障排查。",
     "platforms": [
@@ -381,7 +384,9 @@ export const skills = [
     "summary": "查找和整理 Hugging Face 上的论文与研究线索。",
     "tags": [
       "论文",
-      "文献"
+      "文献",
+      "查论文",
+      "查文献"
     ],
     "caution": "关键结论应回到原论文核实。",
     "platforms": [
@@ -499,17 +504,20 @@ export const skills = [
     "tags": [
       "React",
       "Native",
-      "手机"
+      "手机",
+      "手机界面"
     ],
     "caution": "在 iOS 和 Android 真机上分别核对。",
     "platforms": [
-      "Agent Skills"
+      "Agent Skills",
+      "Codex",
+      "Claude Code"
     ],
     "source": "https://github.com/expo/skills/blob/1223b9b2e3e2081f6728369472601990515d9c58/plugins/expo/skills/expo-native-ui/SKILL.md",
     "license": "MIT",
     "licenseUrl": "https://github.com/expo/skills/blob/1223b9b2e3e2081f6728369472601990515d9c58/LICENSE",
     "featured": true,
-    "checked": "2026-12-03"
+    "checked": "2026-12-04"
   },
   {
     "id": "expo-router",
@@ -524,13 +532,15 @@ export const skills = [
     ],
     "caution": "确认项目所用的 Expo SDK 版本。",
     "platforms": [
-      "Agent Skills"
+      "Agent Skills",
+      "Codex",
+      "Claude Code"
     ],
     "source": "https://github.com/expo/skills/blob/1223b9b2e3e2081f6728369472601990515d9c58/plugins/expo/skills/expo-router/SKILL.md",
     "license": "MIT",
     "licenseUrl": "https://github.com/expo/skills/blob/1223b9b2e3e2081f6728369472601990515d9c58/LICENSE",
     "featured": false,
-    "checked": "2026-12-03"
+    "checked": "2026-12-04"
   },
   {
     "id": "expo-data-fetching",
@@ -544,13 +554,15 @@ export const skills = [
     ],
     "caution": "开发和生产环境分开配置。",
     "platforms": [
-      "Agent Skills"
+      "Agent Skills",
+      "Codex",
+      "Claude Code"
     ],
     "source": "https://github.com/expo/skills/blob/1223b9b2e3e2081f6728369472601990515d9c58/plugins/expo/skills/expo-data-fetching/SKILL.md",
     "license": "MIT",
     "licenseUrl": "https://github.com/expo/skills/blob/1223b9b2e3e2081f6728369472601990515d9c58/LICENSE",
     "featured": false,
-    "checked": "2026-12-03"
+    "checked": "2026-12-04"
   },
   {
     "id": "expo-animation",
@@ -565,13 +577,15 @@ export const skills = [
     ],
     "caution": "留意系统减少动态效果设置。",
     "platforms": [
-      "Agent Skills"
+      "Agent Skills",
+      "Codex",
+      "Claude Code"
     ],
     "source": "https://github.com/expo/skills/blob/1223b9b2e3e2081f6728369472601990515d9c58/plugins/expo/skills/expo-animation/SKILL.md",
     "license": "MIT",
     "licenseUrl": "https://github.com/expo/skills/blob/1223b9b2e3e2081f6728369472601990515d9c58/LICENSE",
     "featured": false,
-    "checked": "2026-12-03"
+    "checked": "2026-12-04"
   },
   {
     "id": "expo-design-system",
@@ -581,17 +595,20 @@ export const skills = [
     "summary": "将字号、颜色和页面部件整理成可复用设计系统。",
     "tags": [
       "组件",
-      "UI"
+      "UI",
+      "设计系统"
     ],
     "caution": "从小范围组件开始，避免提前抽象。",
     "platforms": [
-      "Agent Skills"
+      "Agent Skills",
+      "Codex",
+      "Claude Code"
     ],
     "source": "https://github.com/expo/skills/blob/1223b9b2e3e2081f6728369472601990515d9c58/plugins/expo/skills/expo-design-system/SKILL.md",
     "license": "MIT",
     "licenseUrl": "https://github.com/expo/skills/blob/1223b9b2e3e2081f6728369472601990515d9c58/LICENSE",
     "featured": false,
-    "checked": "2026-12-03"
+    "checked": "2026-12-04"
   },
   {
     "id": "expo-upgrade",
@@ -605,13 +622,15 @@ export const skills = [
     ],
     "caution": "备份当前工作，并用实际设备验证。",
     "platforms": [
-      "Agent Skills"
+      "Agent Skills",
+      "Codex",
+      "Claude Code"
     ],
     "source": "https://github.com/expo/skills/blob/1223b9b2e3e2081f6728369472601990515d9c58/plugins/expo/skills/expo-upgrade/SKILL.md",
     "license": "MIT",
     "licenseUrl": "https://github.com/expo/skills/blob/1223b9b2e3e2081f6728369472601990515d9c58/LICENSE",
     "featured": false,
-    "checked": "2026-12-03"
+    "checked": "2026-12-04"
   },
   {
     "id": "shadcn",
