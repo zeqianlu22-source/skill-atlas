@@ -1,5 +1,5 @@
 import { skills } from './data.mjs';
-import {filter,sort,issueUrl,pageFor} from './catalog.mjs';
+import {filter,sort,issueUrl,pageFor,bindCommittedSearch} from './catalog.mjs';
 import {particleField} from './particles.mjs';
 const $=id=>document.getElementById(id);
 const make=(tag,cls='',value='')=>{const n=document.createElement(tag);if(cls)n.className=cls;if(value)n.textContent=value;return n;};
@@ -36,7 +36,7 @@ function card(x){
  bottom.append(make('span','tag',x.platforms.join(' · ')),d);a.append(top,label,make('p','',x.summary),bottom);return a;
 }
 $('filters').addEventListener('submit',e=>e.preventDefault());
-$('query').addEventListener('input',e=>{state.query=e.target.value;state.page=1;render();});
+bindCommittedSearch($('query'),()=>state.query,query=>{state.query=query;state.page=1;render();});
 $('platform').addEventListener('change',e=>{state.platform=e.target.value;state.page=1;render();});
 $('order').addEventListener('change',e=>{state.order=e.target.value;state.page=1;render();});
 $('clear').addEventListener('click',()=>{Object.assign(state,{query:'',category:'',platform:'',order:'featured',page:1});$('query').value='';$('platform').value='';$('order').value='featured';render();$('query').focus();});

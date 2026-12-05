@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { filter, sort, issueUrl, pageFor } from '../catalog.mjs';
+import { filter, sort, issueUrl, pageFor, bindCommittedSearch } from '../catalog.mjs';
 import { skills } from '../data.mjs';
 const sample = [
  {name:'UI Craft',summary:'网页设计',category:'design',platforms:['Codex'],publisher:'Example',tags:['React'], featured:true},
@@ -38,4 +38,38 @@ test('Expo published platform support preserves the original format filter', () 
       assert.ok(ids.includes(id), platform + ': ' + id);
     }
   }
+});
+
+function searchField(initial='') {
+  const field=Object.assign(new EventTarget(),{value:initial});
+  let query=initial;
+  const changes=[];
+  bindCommittedSearch(field,()=>query,value=>{query=value;changes.push(value);});
+  const emit=(type,value=field.value,isComposing=false)=>{
+    field.value=value;
+    field.dispatchEvent(Object.assign(new Event(type),{isComposing}));
+  };
+  return {emit,changes,setQuery:value=>{query=field.value=value;}};
+}
+test('search waits for confirmed Chinese input even if final input comes before compositionend',()=>{
+  const {emit,changes}=searchField('调试代码');
+  emit('compositionstart');
+  emit('input','zuo',true);
+  emit('input','做网页');
+  assert.deepEqual(changes,[]);
+  emit('compositionend');
+  emit('input');
+  assert.deepEqual(changes,['做网页']);
+});
+test('search supports compositionend before final input, ordinary typing, and clearing',()=>{
+  const {emit,changes,setQuery}=searchField();
+  emit('input','p');
+  emit('input','pin',true);
+  emit('compositionend','p');
+  emit('input','论文');
+  emit('input','');
+  setQuery('做网页');
+  emit('input','');
+  emit('input','');
+  assert.deepEqual(changes,['p','论文','','']);
 });

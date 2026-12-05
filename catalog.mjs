@@ -25,3 +25,14 @@ export function issueUrl(kind,title='') {
   if(title)u.searchParams.set('title',prefix+' '+title.slice(0,120));
   return u.href;
 }
+
+export function bindCommittedSearch(input, currentQuery, applyQuery) {
+  let composing=false;
+  const commit=()=>{
+    const value=input.value;
+    if(value!==currentQuery()) applyQuery(value);
+  };
+  input.addEventListener('compositionstart',()=>{composing=true;});
+  input.addEventListener('compositionend',()=>{composing=false;commit();});
+  input.addEventListener('input',event=>{if(!composing&&!event.isComposing)commit();});
+}
