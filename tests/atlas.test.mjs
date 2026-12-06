@@ -73,3 +73,13 @@ test('search supports compositionend before final input, ordinary typing, and cl
   emit('input','');
   assert.deepEqual(changes,['p','论文','','']);
 });
+
+test('general web building can be found by task using the Codex design filter',()=>{
+  const options={category:'design',platform:'Codex'};
+  for(const query of ['做网页','设计网页']) {
+    assert.ok(filter(skills,{...options,query}).some(skill=>skill.id==='frontend-ui-engineering'), query);
+  }
+  assert.ok(filter(skills,{...options,platform:'Claude Code',query:'做网页'}).some(skill=>skill.id==='frontend-design'));
+  assert.ok(filter(skills,{...options,query:'手机界面'}).some(skill=>skill.id==='expo-native-ui'));
+  assert.ok(!filter(skills,{category:'dev',platform:'Codex',query:'做网页'}).some(skill=>skill.id==='frontend-ui-engineering'));
+});

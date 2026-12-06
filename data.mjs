@@ -652,5 +652,29 @@ export const skills = [
     "licenseUrl": "https://github.com/shadcn-ui/ui/blob/4057453399be6b9737a1645da46a78acc415c93a/LICENSE.md",
     "featured": true,
     "checked": "2026-12-03"
+  },
+  {
+    "id": "frontend-ui-engineering",
+    "name": "frontend-ui-engineering",
+    "category": "design",
+    "publisher": "Addy Osmani",
+    "summary": "构建和改进响应式网页与组件，检查键盘操作、焦点及加载、空结果和错误状态。",
+    "tags": [
+      "做网页",
+      "设计网页",
+      "网页界面",
+      "响应式",
+      "无障碍"
+    ],
+    "caution": "Codex 原生插件需 CLI 0.122 或更高版本；用项目已有的测试检查结果。",
+    "platforms": [
+      "Codex",
+      "Claude Code"
+    ],
+    "source": "https://github.com/addyosmani/agent-skills/blob/57d90c8b288b6d87787e6451f24af6e095ef4488/skills/frontend-ui-engineering/SKILL.md",
+    "license": "MIT",
+    "licenseUrl": "https://github.com/addyosmani/agent-skills/blob/57d90c8b288b6d87787e6451f24af6e095ef4488/LICENSE",
+    "featured": false,
+    "checked": "2026-12-06"
   }
 ];
