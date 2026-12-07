@@ -1,13 +1,24 @@
 export const repo = 'https://github.com/zeqianlu22-source/skill-atlas';
 const norm = value => String(value ?? '').normalize('NFKC').toLocaleLowerCase();
 export function filter(items, {query='',category='',platform=''} = {}) {
-  const terms=norm(query).trim().split(/\s+/).filter(Boolean);
-  return items.filter(item => {
-    if(category && category!==item.category) return false;
-    if(platform && !item.platforms.includes(platform)) return false;
-    const words=norm([item.name,item.publisher,item.summary,item.license,...item.tags,...item.platforms].join(' '));
-    return terms.every(term => words.includes(term));
-  });
+  const text=norm(query).trim();
+  function match(text, selectedPlatform) {
+    const terms=text.split(/\s+/).filter(Boolean);
+    return items.filter(item => {
+      if(category && category!==item.category) return false;
+      if(selectedPlatform && !item.platforms.includes(selectedPlatform)) return false;
+      const words=norm([item.name,item.publisher,item.summary,item.license,...item.tags,...item.platforms].join(' '));
+      return terms.every(term => words.includes(term));
+    });
+  }
+  const direct=match(text,platform);
+  if(direct.length) return direct;
+  // Recognize a platform in a Chinese task phrase without changing the selected filters.
+  const phrase=text.match(/^用\s*(codex|claude\s*code)\s*([\p{Script=Han}].*)$/u);
+  if(!phrase) return direct;
+  const requestedPlatform=phrase[1]==='codex'?'Codex':'Claude Code';
+  if(platform && platform!==requestedPlatform) return direct;
+  return match(phrase[2],requestedPlatform);
 }
 export function sort(items, order='featured') {
   const name=(a,b)=>a.name.localeCompare(b.name,'en');

@@ -83,3 +83,24 @@ test('general web building can be found by task using the Codex design filter',(
   assert.ok(filter(skills,{...options,query:'手机界面'}).some(skill=>skill.id==='expo-native-ui'));
   assert.ok(!filter(skills,{category:'dev',platform:'Codex',query:'做网页'}).some(skill=>skill.id==='frontend-ui-engineering'));
 });
+
+test('Chinese task phrases recognize a leading Codex or Claude Code name',()=>{
+  for(const [query,expected] of [
+    ['用 Codex 做网页',['frontend-ui-engineering']],
+    ['用Codex做网页',['frontend-ui-engineering']],
+    ['用Ｃｏｄｅｘ　做网页',['frontend-ui-engineering']],
+    ['用 Codex 查论文',['huggingface-papers']],
+    ['用 Claude Code 做网页',['frontend-design','frontend-ui-engineering']],
+    ['用Claude Code 调试代码',['systematic-debugging']],
+  ]) assert.deepEqual(filter(skills,{query}).map(item=>item.id).sort(),expected,query);
+});
+test('Chinese task phrases preserve explicit filters and normal literal search',()=>{
+  const query='用 Codex 做网页';
+  assert.deepEqual(filter(skills,{query,platform:'Claude Code'}),[]);
+  assert.deepEqual(filter(skills,{query,category:'research'}),[]);
+  assert.deepEqual(filter(skills,{query,category:'design',platform:'Codex'}).map(item=>item.id),['frontend-ui-engineering']);
+  assert.deepEqual(filter(skills,{query:'Codex 做网页'}).map(item=>item.id),['frontend-ui-engineering']);
+  assert.deepEqual(filter(sample,{query:'用 Codex'}),[]);
+  assert.deepEqual(filter(skills,{query:'用 Codex 查不存在'}),[]);
+  assert.deepEqual(filter(skills,{query:'用 NotAPlatform 做网页'}),[]);
+});
