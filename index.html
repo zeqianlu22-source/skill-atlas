@@ -3,41 +3,40 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Skill Atlas：为 Codex、Claude Code 和其他 AI 助手精选的开源 Agent Skills，带来源、许可证与使用说明。">
-<meta name="theme-color" content="#0c0f14"><title>Skill Atlas · 开源 AI 技能图谱</title>
+<meta name="theme-color" content="#f5f5f7"><title>Skill Atlas · 开源 AI 技能图谱</title>
 <link rel="icon" href="./atlas.svg" type="image/svg+xml"><link rel="stylesheet" href="./styles.css">
 <script type="module" src="./app.mjs"></script>
 </head>
 <body>
 <a class="skip" href="#directory">跳到技能目录</a>
 <header class="top"><div class="wrap top-in">
-<a class="brand" href="./"><img src="./atlas.svg" width="34" height="34" alt=""><span>SKILL ATLAS</span></a>
+<a class="brand" href="./"><img src="./atlas.svg" width="34" height="34" alt=""><span>Skill Atlas</span></a>
 <nav aria-label="主导航"><a href="#directory">技能目录</a><a href="#method">收录标准</a><a href="#feedback">反馈</a></nav>
 <a class="github-link" href="https://github.com/zeqianlu22-source/skill-atlas" rel="noopener noreferrer">GitHub</a>
 </div></header>
 <main>
-<section class="hero"><div class="wrap hero-in">
-<div class="hero-copy"><p class="eyebrow"><span></span> OPEN-SOURCE AGENT SKILLS</p><h1>给 AI 助手<br>找到真能用的<span>技能。</span></h1>
-<p class="lead">精选开源 AI 技能，按用途或平台查找。</p>
-<div class="hero-actions"><a class="btn primary" href="#directory">浏览技能目录</a></div></div>
-<div class="observatory" aria-hidden="true"><img src="./constellation.svg" alt=""><canvas id="particles"></canvas><div class="chart-caption"><span>ATLAS / 01</span><span>AGENT WORKFLOWS</span></div></div>
-<button type="button" class="motion" id="motion" aria-pressed="false" aria-label="暂停粒子动效" hidden>暂停动效</button>
+<section class="hero" aria-labelledby="hero-title"><div class="wrap hero-in">
+<div class="hero-copy"><p class="eyebrow">开源 AI 技能图谱</p><h1 id="hero-title">找对技能，<br class="mobile-break">做好下一件事。</h1>
+<p class="lead">为 Codex、Claude Code 和其他 AI 助手精选。<br class="wide-break">从你想做的事开始。</p>
+<a class="btn primary" href="#directory">浏览技能目录 <span aria-hidden="true">↓</span></a></div>
+<div class="hero-visual"><div class="observatory" aria-hidden="true"><img src="./constellation.svg" width="1080" height="310" alt=""><canvas id="particles"></canvas></div>
+<button type="button" class="motion" id="motion" aria-pressed="false" aria-label="暂停粒子动效" hidden>暂停动效</button></div>
 </div></section>
-<section class="wrap metrics" aria-label="目录概况"><div><b id="metric-skills">—</b><span>已收录技能</span></div><div><b id="metric-publishers">—</b><span>上游维护方</span></div><div><b>100%</b><span>收录条目有许可证链接</span></div></section>
 <section class="wrap directory" id="directory" aria-labelledby="directory-title">
-<div class="section-heading"><div><p class="eyebrow">THE INDEX</p><h2 id="directory-title">技能目录</h2></div><p>按任务或工具来找。每条都可以回到原始版本和许可证。</p></div>
+<div class="section-heading"><div><h2 id="directory-title">技能目录</h2></div><p>按任务或工具来找。每条都可以回到原始版本和许可证。</p></div>
 <div class="toolbar">
-<form id="filters" role="search"><label class="search-label" for="query"><span class="visually-hidden">搜索技能</span><span aria-hidden="true">⌕</span><input id="query" type="search" name="q" placeholder="搜索技能、用途或维护方，例如「网页」" autocomplete="off"></label><label class="control"><span>平台</span><select id="platform"><option value="">全部平台</option></select></label><label class="control"><span>排序</span><select id="order"><option value="featured">推荐优先</option><option value="name">名称 A–Z</option><option value="recent">最近核对</option></select></label></form>
+<form id="filters" role="search"><label class="search-label" for="query"><span class="visually-hidden">搜索技能</span><span aria-hidden="true">⌕</span><input id="query" type="search" name="q" placeholder="搜索技能，例如「做网页」" autocomplete="off"></label><label class="control"><span>平台</span><select id="platform"><option value="">全部平台</option></select></label><label class="control"><span>排序</span><select id="order"><option value="featured">推荐优先</option><option value="name">名称 A–Z</option><option value="recent">最近核对</option></select></label></form>
 <div class="chips" id="categories" role="group" aria-label="技能分类"></div>
 </div>
 <div class="results-line"><p id="result-count" role="status">载入目录中…</p><button id="clear" class="plain" type="button" hidden>清空筛选</button></div>
 <div class="grid" id="results"></div><div id="paging" class="pagination" aria-label="目录分页"></div>
 <noscript><p>启用 JavaScript 查看交互目录，或访问 <a href="https://github.com/zeqianlu22-source/skill-atlas">GitHub 源码仓库</a>。</p></noscript>
 </section>
-<section class="wrap method" id="method"><div class="section-heading"><div><p class="eyebrow">HOW WE CURATE</p><h2>怎么收录</h2></div><p>本目录链接到上游源码，不替你安装，也不承诺所有技能适用所有版本。</p></div>
+<section class="wrap method" id="method"><div class="section-heading"><div><p class="eyebrow">收录原则</p><h2>怎么收录</h2></div><p>本目录链接到上游源码，不替你安装，也不承诺所有技能适用所有版本。</p></div>
 <div class="info-grid"><article><div class="info-glyph">◎</div><h3>链接到原始版本</h3><p>条目指向已核对的提交和许可证；说明写清主要用途，不把公开可见误当成开源。</p></article><article><div class="info-glyph">◇</div><h3>兼容性有边界</h3><p>列出上游说明的客户端或 Agent Skills 格式。能读格式并不代表所需插件、凭据和工具都已经就绪。</p></article><article><div class="info-glyph">⊙</div><h3>先读再安装</h3><p>先检查技能的说明、脚本和权限。目录不执行第三方代码；收录也不等于安全审计。</p></article></div></section>
-<section class="wrap feedback" id="feedback"><div class="feedback-inner"><div><p class="eyebrow">COMMUNITY INPUT</p><h2>让目录更好用。</h2><p>发现问题、有改进想法，或想推荐一个开源 Skill？反馈会在 GitHub 公开，需要登录。请勿提交密钥、个人信息或私有代码。</p></div>
+<section class="wrap feedback" id="feedback"><div class="feedback-inner"><div><p class="eyebrow">反馈</p><h2>一起把目录做得更好。</h2><p>发现问题、有改进想法，或想推荐一个开源 Skill？反馈会在 GitHub 公开，需要登录。请勿提交密钥、个人信息或私有代码。</p></div>
 <div class="feedback-actions"><a id="feedback-correction" class="btn ghost" href="https://github.com/zeqianlu22-source/skill-atlas/issues/new?template=correction.yml">报告问题</a><a id="feedback-submission" class="btn primary" href="https://github.com/zeqianlu22-source/skill-atlas/issues/new?template=submission.yml">推荐技能</a><a id="feedback-feedback" class="text-link" href="https://github.com/zeqianlu22-source/skill-atlas/issues/new?template=feedback.yml">提出改进建议</a></div></div></section>
 </main>
-<footer class="wrap footer"><span>SKILL ATLAS · 独立目录</span><a href="https://github.com/zeqianlu22-source/skill-atlas">源码与贡献指南</a></footer>
+<footer class="wrap footer"><span>Skill Atlas · <b id="metric-skills">—</b> 项技能，来自 <b id="metric-publishers">—</b> 位维护方</span><a href="https://github.com/zeqianlu22-source/skill-atlas">源码与贡献指南</a></footer>
 <dialog id="detail" aria-labelledby="detail-title"><div class="detail-inner"><form method="dialog"><button class="close" value="close" aria-label="关闭详情">×</button></form><div id="detail-content"></div></div></dialog>
 </body></html>
