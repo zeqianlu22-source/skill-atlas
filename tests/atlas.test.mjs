@@ -104,3 +104,12 @@ test('Chinese task phrases preserve explicit filters and normal literal search',
   assert.deepEqual(filter(skills,{query:'用 Codex 查不存在'}),[]);
   assert.deepEqual(filter(skills,{query:'用 NotAPlatform 做网页'}),[]);
 });
+
+test('browser testing is discoverable as a development task on supported platforms',()=>{
+  const ids=options=>filter(skills,options).map(skill=>skill.id);
+  assert.deepEqual(ids({query:'用 Codex 测试网页'}),['playwright-cli']);
+  assert.deepEqual(ids({query:'网页测试',category:'dev',platform:'Codex'}),['playwright-cli']);
+  assert.ok(ids({query:'浏览器测试',category:'dev',platform:'Claude Code'}).includes('playwright-cli'));
+  assert.ok(ids({query:'测试网页',category:'dev',platform:'Claude Code'}).includes('webapp-testing'));
+  assert.ok(!ids({query:'测试网页',category:'design',platform:'Codex'}).includes('playwright-cli'));
+});

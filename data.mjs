@@ -676,5 +676,29 @@ export const skills = [
     "licenseUrl": "https://github.com/addyosmani/agent-skills/blob/57d90c8b288b6d87787e6451f24af6e095ef4488/LICENSE",
     "featured": false,
     "checked": "2026-12-06"
+  },
+  {
+    "id": "playwright-cli",
+    "name": "playwright-cli",
+    "category": "dev",
+    "publisher": "Microsoft",
+    "summary": "在浏览器中走一遍网页的点击、输入和跳转，用页面结构和截图核对功能。",
+    "tags": [
+      "测试网页",
+      "网页测试",
+      "浏览器测试",
+      "端到端测试",
+      "Playwright"
+    ],
+    "caution": "需 Node.js 20+、Playwright CLI、可用浏览器和终端权限。只在自有或获授权的测试页面使用，优先用隔离会话与测试数据。平台支持按官方安装文档核对，未运行实测。",
+    "platforms": [
+      "Codex",
+      "Claude Code"
+    ],
+    "source": "https://github.com/microsoft/playwright-cli/blob/bca79d3697a752a0b7fbfaeb09bcff18b9dab0a2/skills/playwright-cli/SKILL.md",
+    "license": "Apache-2.0",
+    "licenseUrl": "https://github.com/microsoft/playwright-cli/blob/bca79d3697a752a0b7fbfaeb09bcff18b9dab0a2/LICENSE",
+    "featured": false,
+    "checked": "2026-12-08"
   }
 ];
