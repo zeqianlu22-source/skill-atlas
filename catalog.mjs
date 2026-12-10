@@ -33,7 +33,11 @@ export function issueUrl(kind,title='') {
   if(!templates.has(kind)) throw new TypeError('Unknown feedback type');
   const [template,prefix]=templates.get(kind), u=new URL(repo+'/issues/new');
   u.searchParams.set('template',template);
-  if(title)u.searchParams.set('title',prefix+' '+title.slice(0,120));
+  if(title){
+    const subject=title.slice(0,120);
+    u.searchParams.set('title',prefix+' '+subject);
+    if(kind==='correction')u.searchParams.set('entry',subject);
+  }
   return u.href;
 }
 

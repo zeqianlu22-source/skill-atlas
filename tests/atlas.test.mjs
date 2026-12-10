@@ -113,3 +113,14 @@ test('browser testing is discoverable as a development task on supported platfor
   assert.ok(ids({query:'测试网页',category:'dev',platform:'Claude Code'}).includes('webapp-testing'));
   assert.ok(!ids({query:'测试网页',category:'design',platform:'Codex'}).includes('playwright-cli'));
 });
+
+test('named corrections prefill the required entry without changing other feedback links',()=>{
+  const skill='网页测试 & 截图 + UI';
+  const params=(kind,title)=>new URL(issueUrl(kind,title)).searchParams;
+  const correction=params('correction',skill);
+  assert.equal(correction.get('title'),'[纠错] '+skill);
+  assert.equal(correction.get('entry'),skill);
+  assert.equal(correction.get('template'),'correction.yml');
+  assert.deepEqual([...params('correction')],[['template','correction.yml']]);
+  for(const kind of ['submission','feedback']) assert.equal(params(kind,skill).get('entry'),null);
+});
