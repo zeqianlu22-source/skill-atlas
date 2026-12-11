@@ -153,7 +153,9 @@ dialog::backdrop {background:#21243965}
 }
 @media (max-width:365px) {
   .wrap {width:calc(100% - 24px)}
-  .top nav a:last-child {display:none}
+  .top-in {grid-template-columns:minmax(0,1fr) auto}
+  .top nav a[href="#feedback"] {min-width:44px;justify-content:center}
+  .top .github-link {display:none}
 }
 @media (prefers-reduced-transparency:reduce), (prefers-contrast:more) {
   .top-in {background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none;border-color:var(--border)}
