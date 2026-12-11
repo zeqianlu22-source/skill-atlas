@@ -14,7 +14,7 @@ test('sort does not mutate data',()=>{ assert.equal(sort(sample,'name')[0].name,
 test('pagination clamps out-of-range current page',()=>assert.deepEqual(pageFor(sample,11,2),{items:[sample[2]],page:2,pages:2}));
 test('empty result stays on page one',()=>assert.deepEqual(pageFor([],9,2),{items:[],page:1,pages:1}));
 test('feedback uses the approved repository and an allowlisted issue template',()=>{const u=new URL(issueUrl('correction','UI & Docs')); assert.equal(u.origin,'https://github.com');assert.equal(u.pathname,'/zeqianlu22-source/skill-atlas/issues/new');assert.equal(u.searchParams.get('template'),'correction.yml');assert.equal(u.searchParams.get('title'),'[纠错] UI & Docs');assert.throws(()=>issueUrl('bad'));});
-test('catalogue has 24+ distinct verified upstream paths with no external script install',()=>{assert.ok(skills.length>=24);assert.equal(new Set(skills.map(s=>s.id)).size,skills.length); for(const s of skills){assert.match(s.source,/^https:\/\/github\.com\/[^/]+\/[^/]+\/blob\/[0-9a-f]{40}\/.+\/SKILL\.md$/);assert.match(s.license,/^(MIT|Apache-2.0|BSD-3-Clause)$/);assert.ok(s.licenseUrl.startsWith('https://github.com/'));assert.ok(s.summary && s.caution);}});
+test('catalogue has 24+ distinct verified upstream paths with no external script install',()=>{assert.ok(skills.length>=24);assert.equal(new Set(skills.map(s=>s.id)).size,skills.length); for(const s of skills){assert.match(s.source,/^https:\/\/github\.com\/[^/]+\/[^/]+\/blob\/[0-9a-f]{40}\/(?:[^/]+\/)*SKILL\.md$/);assert.match(s.license,/^(MIT|Apache-2.0|BSD-3-Clause)$/);assert.ok(s.licenseUrl.startsWith('https://github.com/'));assert.ok(s.summary && s.caution);}});
 
 
 test('task phrases find existing skills without extra categories', () => {
@@ -123,4 +123,16 @@ test('named corrections prefill the required entry without changing other feedba
   assert.equal(correction.get('template'),'correction.yml');
   assert.deepEqual([...params('correction')],[['template','correction.yml']]);
   for(const kind of ['submission','feedback']) assert.equal(params(kind,skill).get('entry'),null);
+});
+
+test('editable PowerPoint is searchable by task without mixing design and platform filters',()=>{
+  const ids=options=>filter(skills,options).map(x=>x.id);
+  for(const query of ['做PPT','做 PPT','做幻灯片','可编辑 PPTX','做演示文稿','PowerPoint','用 Codex 做 PPT','用Claude Code 做幻灯片']){
+    assert.deepEqual(ids({query}),['rich627-slides'],query);
+  }
+  assert.deepEqual(ids({query:'用 Codex 做PPT',category:'design',platform:'Codex'}),['rich627-slides']);
+  assert.deepEqual(ids({query:'用 Codex 做 PPT',platform:'Claude Code'}),[]);
+  assert.deepEqual(ids({query:'做PPT',category:'dev'}),[]);
+  assert.deepEqual(ids({query:'用 Codex 做网页'}),['frontend-ui-engineering']);
+  assert.deepEqual(ids({query:'用 Codex 测试网页'}),['playwright-cli']);
 });

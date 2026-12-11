@@ -700,5 +700,32 @@ export const skills = [
     "licenseUrl": "https://github.com/microsoft/playwright-cli/blob/bca79d3697a752a0b7fbfaeb09bcff18b9dab0a2/LICENSE",
     "featured": false,
     "checked": "2026-12-08"
+  },
+  {
+    "id": "rich627-slides",
+    "name": "slides",
+    "category": "design",
+    "publisher": "Rich Liu",
+    "summary": "把提纲和数据整理成可编辑的 PowerPoint 演示文稿，生成原生文字、形状和图表。",
+    "tags": [
+      "做PPT",
+      "做 PowerPoint",
+      "做幻灯片",
+      "做演示文稿",
+      "可编辑 PPTX",
+      "做简报",
+      "簡報",
+      "投影片"
+    ],
+    "caution": "需终端、Node.js 18+ 与 PptxGenJS；中文建议指定已安装的中文字体，预览另需 LibreOffice 和 Poppler。用于新建演示稿而非修改任意旧稿；按上游源码与文档核对，未运行实测。",
+    "platforms": [
+      "Codex",
+      "Claude Code"
+    ],
+    "source": "https://github.com/Rich627/slides-skill/blob/db697da83e97c4498e9ea1d2abbab7869308534c/SKILL.md",
+    "license": "MIT",
+    "licenseUrl": "https://github.com/Rich627/slides-skill/blob/db697da83e97c4498e9ea1d2abbab7869308534c/LICENSE",
+    "featured": false,
+    "checked": "2026-12-10"
   }
 ];
