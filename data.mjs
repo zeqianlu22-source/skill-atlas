@@ -690,16 +690,17 @@ export const skills = [
       "端到端测试",
       "Playwright"
     ],
-    "caution": "需 Node.js 20+、Playwright CLI、可用浏览器和终端权限。只在自有或获授权的测试页面使用，优先用隔离会话与测试数据。平台支持按官方安装文档核对，未运行实测。",
+    "caution": "需 Node.js 20+、Playwright CLI、可用浏览器和终端权限。只在自有或获授权的测试页面使用，优先用隔离会话与测试数据。平台支持按官方安装文档核对，未运行实测；Copilot 指 GitHub Copilot CLI，不代表网页或 IDE 聊天。",
     "platforms": [
       "Codex",
-      "Claude Code"
+      "Claude Code",
+      "GitHub Copilot CLI"
     ],
     "source": "https://github.com/microsoft/playwright-cli/blob/bca79d3697a752a0b7fbfaeb09bcff18b9dab0a2/skills/playwright-cli/SKILL.md",
     "license": "Apache-2.0",
     "licenseUrl": "https://github.com/microsoft/playwright-cli/blob/bca79d3697a752a0b7fbfaeb09bcff18b9dab0a2/LICENSE",
     "featured": false,
-    "checked": "2026-12-08"
+    "checked": "2026-12-12"
   },
   {
     "id": "rich627-slides",

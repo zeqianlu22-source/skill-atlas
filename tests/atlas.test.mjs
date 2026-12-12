@@ -136,3 +136,22 @@ test('editable PowerPoint is searchable by task without mixing design and platfo
   assert.deepEqual(ids({query:'用 Codex 做网页'}),['frontend-ui-engineering']);
   assert.deepEqual(ids({query:'用 Codex 测试网页'}),['playwright-cli']);
 });
+
+test('Copilot CLI finds the existing web-testing skill without overriding explicit filters',()=>{
+  const platform='GitHub Copilot CLI';
+  const ids=options=>filter(skills,options).map(skill=>skill.id);
+  for(const query of ['用 Copilot 测试网页','用GitHub Copilot CLI测试网页','用GitHubCopilotCLI网页测试','Copilot 测试网页']){
+    assert.deepEqual(ids({query}),['playwright-cli'],query);
+  }
+  assert.deepEqual(ids({query:'网页测试',platform,category:'dev'}),['playwright-cli']);
+  assert.deepEqual(ids({query:'用 Copilot 测试网页',platform:'Codex'}),[]);
+  assert.deepEqual(ids({query:'用 GitHub Copilot 测试网页',category:'design'}),[]);
+  assert.deepEqual(ids({query:'用 Copilot 做 PPT'}),[]);
+  assert.deepEqual(ids({query:'GitHub Copilot CLI'}),['playwright-cli']);
+});
+
+test('Git does not match the new Copilot platform by partial name',()=>{
+  const ids=options=>filter(skills,options).map(skill=>skill.id).sort();
+  assert.deepEqual(ids({query:'Git'}),['finishing-a-development-branch','using-git-worktrees']);
+  assert.deepEqual(ids({query:'Git',platform:'GitHub Copilot CLI'}),[]);
+});

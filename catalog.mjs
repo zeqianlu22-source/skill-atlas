@@ -1,4 +1,6 @@
 export const repo = 'https://github.com/zeqianlu22-source/skill-atlas';
+const copilotPlatform='GitHub Copilot CLI';
+const copilotTerms=new Set(['github','copilot','cli']);
 const norm = value => String(value ?? '').normalize('NFKC').toLocaleLowerCase();
 export function filter(items, {query='',category='',platform=''} = {}) {
   const text=norm(query).trim();
@@ -7,10 +9,16 @@ export function filter(items, {query='',category='',platform=''} = {}) {
     return items.filter(item => {
       if(category && category!==item.category) return false;
       if(selectedPlatform && !item.platforms.includes(selectedPlatform)) return false;
-      const words=norm([item.name,item.publisher,item.summary,item.license,...item.tags,...item.platforms].join(' '));
-      return terms.every(term => words.includes(term));
+      // Platform words are exact so that, for example, Git isn't a match for GitHub.
+      const otherPlatforms=item.platforms.filter(name=>name!==copilotPlatform);
+      const hasCopilot=item.platforms.includes(copilotPlatform);
+      const words=norm([item.name,item.publisher,item.summary,item.license,...item.tags,...otherPlatforms].join(' '));
+      return terms.every(term => words.includes(term) || (hasCopilot && copilotTerms.has(term)));
     });
   }
+  // An explicit Copilot task must respect the user's selected platform before literal matching.
+  const copilot=text.match(/^用\s*(?:github\s*)?copilot(?:\s*cli)?\s*([\p{Script=Han}].*)$/u);
+  if(copilot) return platform && platform!==copilotPlatform ? [] : match(copilot[1],copilotPlatform);
   const direct=match(text,platform);
   if(direct.length) return direct;
   // Recognize a platform in a Chinese task phrase without changing the selected filters.
