@@ -1,9 +1,9 @@
 export function particleField(canvas,toggle){
  const ctx=canvas?.getContext('2d');if(!ctx||!toggle||!window.matchMedia)return;
  const reduce=matchMedia('(prefers-reduced-motion: reduce)');
- let width=0,height=0,frame=0,visible=true,paused=reduce.matches,manual=false,points=[];
+ let width=0,height=0,frame=0,visible=true,paused=reduce.matches,points=[];
  toggle.hidden=false;
- function status(){toggle.textContent=paused?'开启动效':'暂停动效';toggle.setAttribute('aria-label',paused?'开启粒子动效':'暂停粒子动效');toggle.setAttribute('aria-pressed',String(paused));}
+ function status(){toggle.textContent=paused?'开启动效':'暂停动效';}
  function resize(){
   const rect=canvas.getBoundingClientRect(),scale=Math.min(devicePixelRatio||1,2);width=rect.width;height=rect.height;
   if(width<=0||height<=0)return;canvas.width=Math.round(width*scale);canvas.height=Math.round(height*scale);ctx.setTransform(scale,0,0,scale,0,0);
@@ -21,8 +21,8 @@ export function particleField(canvas,toggle){
  function tick(){frame=0;draw();start();}
  function start(){if(!paused&&visible&&!document.hidden&&!frame)frame=requestAnimationFrame(tick);}
  function sync(){if(frame){cancelAnimationFrame(frame);frame=0;}status();start();}
- toggle.addEventListener('click',()=>{manual=true;paused=!paused;sync();});
- reduce.addEventListener('change',()=>{if(!manual){paused=reduce.matches;sync();}});
+ toggle.addEventListener('click',()=>{paused=!paused;sync();});
+ reduce.addEventListener('change',()=>{if(reduce.matches){paused=true;sync();}});
  document.addEventListener('visibilitychange',sync);
  if('IntersectionObserver' in window)new IntersectionObserver(entries=>{visible=entries[0]?.isIntersecting??true;sync();}).observe(canvas);
  if('ResizeObserver' in window)new ResizeObserver(resize).observe(canvas);else window.addEventListener('resize',resize);
