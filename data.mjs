@@ -728,5 +728,30 @@ export const skills = [
     "licenseUrl": "https://github.com/Rich627/slides-skill/blob/db697da83e97c4498e9ea1d2abbab7869308534c/LICENSE",
     "featured": false,
     "checked": "2026-12-10"
+  },
+  {
+    "id": "accessibility-engineering",
+    "name": "accessibility-engineering",
+    "category": "dev",
+    "publisher": "Addy Osmani",
+    "summary": "检查现有网页的键盘操作、焦点、对比度、减少动态效果和屏幕阅读器，结合自动扫描与手动复核。",
+    "tags": [
+      "检查网页无障碍",
+      "无障碍检查",
+      "网页无障碍审查",
+      "WCAG",
+      "a11y",
+      "屏幕阅读器"
+    ],
+    "caution": "自动扫描需 Bash、Node.js/npm 和可用浏览器，会下载指定版本的工具。只检查自有或获授权的页面；自动结果不能替代键盘与屏幕阅读器实测。平台按上游文档核验，未运行其脚本。",
+    "platforms": [
+      "Codex",
+      "Claude Code"
+    ],
+    "source": "https://github.com/addyosmani/agent-skills/blob/57d90c8b288b6d87787e6451f24af6e095ef4488/skills/accessibility-engineering/SKILL.md",
+    "license": "MIT",
+    "licenseUrl": "https://github.com/addyosmani/agent-skills/blob/57d90c8b288b6d87787e6451f24af6e095ef4488/LICENSE",
+    "featured": false,
+    "checked": "2026-12-13"
   }
 ];

@@ -155,3 +155,15 @@ test('Git does not match the new Copilot platform by partial name',()=>{
   assert.deepEqual(ids({query:'Git'}),['finishing-a-development-branch','using-git-worktrees']);
   assert.deepEqual(ids({query:'Git',platform:'GitHub Copilot CLI'}),[]);
 });
+
+test('existing-site accessibility auditing is discoverable under Development and Testing',()=>{
+  const ids=options=>filter(skills,options).map(skill=>skill.id);
+  for(const query of ['用 Codex 检查网页无障碍','用 Claude Code 无障碍检查','WCAG','网页无障碍审查','a11y','屏幕阅读器']){
+    assert.deepEqual(ids({query,category:'dev'}),['accessibility-engineering'],query);
+  }
+  assert.deepEqual(ids({query:'用 Codex 检查网页无障碍',category:'design'}),[]);
+  assert.deepEqual(ids({query:'用 Claude Code 无障碍检查',platform:'Codex'}),[]);
+  assert.deepEqual(ids({query:'用 Copilot 检查网页无障碍'}),[]);
+  assert.ok(ids({query:'无障碍',category:'design'}).includes('frontend-ui-engineering'));
+  assert.deepEqual(ids({query:'用 Codex 测试网页'}),['playwright-cli']);
+});
