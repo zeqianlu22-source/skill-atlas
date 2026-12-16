@@ -90,6 +90,7 @@ select {color:var(--ink);min-width:0;max-width:145px;border:0;background:transpa
 .pagination button {background:var(--panel);border-color:var(--line)}
 .pagination button:disabled {opacity:.48;cursor:default}
 .empty {grid-column:1/-1;text-align:center;padding:32px;border:1px dashed var(--border);border-radius:20px;color:var(--secondary)}
+.empty p {margin:0}
 .info-grid article {background:#f9f9fb}
 .info-grid h3 {margin:5px 0 7px}
 .info-grid p,.feedback p {margin:0;color:var(--secondary)}

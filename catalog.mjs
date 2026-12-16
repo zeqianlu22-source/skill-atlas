@@ -28,6 +28,9 @@ export function filter(items, {query='',category='',platform=''} = {}) {
   if(platform && platform!==requestedPlatform) return direct;
   return match(phrase[2],requestedPlatform);
 }
+export function canRecoverByClearingPlatform(items, state) {
+  return Boolean(state.platform && filter(items,state).length===0 && filter(items,{...state,platform:''}).length);
+}
 export function sort(items, order='featured') {
   const name=(a,b)=>a.name.localeCompare(b.name,'en');
   return [...items].sort(order==='name'?name:order==='recent'?(a,b)=>(b.checked??'').localeCompare(a.checked??'')||name(a,b):(a,b)=>Number(!!b.featured)-Number(!!a.featured)||name(a,b));

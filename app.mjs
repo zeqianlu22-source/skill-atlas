@@ -1,5 +1,5 @@
 import { skills } from './data.mjs';
-import {filter,sort,issueUrl,pageFor,bindCommittedSearch} from './catalog.mjs';
+import {filter,sort,issueUrl,pageFor,bindCommittedSearch,canRecoverByClearingPlatform} from './catalog.mjs';
 import {particleField} from './particles.mjs';
 const $=id=>document.getElementById(id);
 const make=(tag,cls='',value='')=>{const n=document.createElement(tag);if(cls)n.className=cls;if(value)n.textContent=value;return n;};
@@ -45,7 +45,20 @@ function render(){
  state.page=page;for(const c of $('categories').children)c.setAttribute('aria-pressed',String(c.dataset.category===state.category));
  $('clear').hidden=!(state.query||state.category||state.platform||state.order!=='featured');
  $('result-count').textContent=found.length?'找到 '+found.length+' 项技能'+(pages>1?' · 第 '+page+' / '+pages+' 页':''):'没有匹配的技能';
- $('results').replaceChildren(...(items.length?items.map(card):[make('p','empty','试试更短的关键词，或者取消一个筛选条件。')]));
+ if(items.length) $('results').replaceChildren(...items.map(card));
+ else {
+  const empty=make('div','empty');
+  const recover=canRecoverByClearingPlatform(skills,state);
+  empty.append(make('p','',recover?'换成全部平台即可看到匹配的技能。':'试试更短的关键词，或者取消一个筛选条件。'));
+  if(recover){
+   const clearPlatform=make('button','plain','取消平台筛选');clearPlatform.type='button';
+   clearPlatform.addEventListener('click',()=>{
+    state.platform='';state.page=1;$('platform').value='';render();$('platform').focus();
+   });
+   empty.append(clearPlatform);
+  }
+  $('results').replaceChildren(empty);
+ }
  const paging=$('paging');paging.replaceChildren();
  if(pages>1){
   const add=(target,value,disabled=false)=>{
