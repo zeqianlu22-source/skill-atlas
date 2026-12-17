@@ -167,3 +167,13 @@ test('existing-site accessibility auditing is discoverable under Development and
   assert.ok(ids({query:'无障碍',category:'design'}).includes('frontend-ui-engineering'));
   assert.deepEqual(ids({query:'用 Codex 测试网页'}),['playwright-cli']);
 });
+
+test('citation verification is discoverable without replacing paper discovery', () => {
+  const ids = options => filter(skills, options).map(skill => skill.id);
+  for (const query of ['核对参考文献','DOI 转 BibTeX','用 Codex 核对引用','用 Claude Code 整理参考文献']) {
+    assert.deepEqual(ids({query, category:'research'}), ['citation-management'], query);
+  }
+  assert.deepEqual(ids({query:'DOI 转 BibTeX',category:'dev'}),[]);
+  assert.deepEqual(ids({query:'用 Claude Code 核对引用',platform:'Cursor'}),[]);
+  assert.ok(ids({query:'查论文',category:'research'}).includes('huggingface-papers'));
+});

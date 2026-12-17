@@ -753,5 +753,30 @@ export const skills = [
     "licenseUrl": "https://github.com/addyosmani/agent-skills/blob/57d90c8b288b6d87787e6451f24af6e095ef4488/LICENSE",
     "featured": false,
     "checked": "2026-12-13"
+  },
+  {
+    "id": "citation-management",
+    "name": "citation-management",
+    "category": "research",
+    "publisher": "K-Dense Inc.",
+    "summary": "按 DOI 提取论文元数据，生成 BibTeX，核对和去重参考文献。适合已有论文或引用清单、需要在交稿前检查的场景。",
+    "tags": [
+      "核对参考文献",
+      "核对引用",
+      "整理参考文献",
+      "DOI 转 BibTeX",
+      "BibTeX"
+    ],
+    "caution": "脚本需 Python 3.9+、requests；在线核对需访问 Crossref 等文献数据库，部分检索可能需要 API 密钥。只提交公开文献标识或可分享的查询词。兼容性按上游文档核对，未运行脚本。",
+    "platforms": [
+      "Codex",
+      "Claude Code",
+      "Agent Skills"
+    ],
+    "source": "https://github.com/K-Dense-AI/scientific-agent-skills/blob/157fc7be3a4b6784821be0b58fa19d69b26990e0/skills/citation-management/SKILL.md",
+    "license": "MIT",
+    "licenseUrl": "https://github.com/K-Dense-AI/scientific-agent-skills/blob/157fc7be3a4b6784821be0b58fa19d69b26990e0/LICENSE.md",
+    "featured": false,
+    "checked": "2026-12-16"
   }
 ];
