@@ -177,3 +177,13 @@ test('citation verification is discoverable without replacing paper discovery', 
   assert.deepEqual(ids({query:'用 Claude Code 核对引用',platform:'Cursor'}),[]);
   assert.ok(ids({query:'查论文',category:'research'}).includes('huggingface-papers'));
 });
+
+test('Arduino sketch compilation is discoverable in Development and Testing', () => {
+  const ids = options => filter(skills, options).map(skill => skill.id);
+  for (const query of ['Arduino CLI','编译 Arduino','Arduino 编译报错','用 Codex 编译 Arduino']) {
+    assert.deepEqual(ids({query, category:'dev'}), ['arduino-cli-skill'], query);
+  }
+  assert.deepEqual(ids({query:'Arduino CLI', category:'design'}), []);
+  assert.deepEqual(ids({query:'编译 Arduino', platform:'GitHub Copilot CLI'}), []);
+  assert.deepEqual(ids({query:'用 Codex 测试网页'}), ['playwright-cli']);
+});

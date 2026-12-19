@@ -778,5 +778,30 @@ export const skills = [
     "licenseUrl": "https://github.com/K-Dense-AI/scientific-agent-skills/blob/157fc7be3a4b6784821be0b58fa19d69b26990e0/LICENSE.md",
     "featured": false,
     "checked": "2026-12-16"
+  },
+  {
+    "id": "arduino-cli-skill",
+    "name": "arduino-cli-skill",
+    "category": "dev",
+    "publisher": "Samuel F.",
+    "summary": "用 Arduino CLI 核对板型、板卡核心和库依赖，再编译 .ino 草稿并定位编译错误。",
+    "tags": [
+      "Arduino CLI",
+      "编译 Arduino",
+      "Arduino 编译报错",
+      "Arduino 草稿",
+      "板卡核心"
+    ],
+    "caution": "需 Arduino CLI、对应板卡核心和库。编译通过不代表上传成功或硬件可安全运行；建议先只编译，未经确认不要上传。客户端支持按上游文档核对，未实测 PRIZM 或运行上游代码。",
+    "platforms": [
+      "Codex",
+      "Claude Code",
+      "Agent Skills"
+    ],
+    "source": "https://github.com/wedsamuel1230/embedded-engineering-skills/blob/02744ef4682b97ec3d2f55c6d91d744b3563e08a/skills/arduino-cli-skill/SKILL.md",
+    "license": "MIT",
+    "licenseUrl": "https://github.com/wedsamuel1230/embedded-engineering-skills/blob/02744ef4682b97ec3d2f55c6d91d744b3563e08a/LICENSE",
+    "featured": false,
+    "checked": "2026-12-18"
   }
 ];
