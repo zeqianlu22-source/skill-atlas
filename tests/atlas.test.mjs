@@ -187,3 +187,14 @@ test('Arduino sketch compilation is discoverable in Development and Testing', ()
   assert.deepEqual(ids({query:'编译 Arduino', platform:'GitHub Copilot CLI'}), []);
   assert.deepEqual(ids({query:'用 Codex 测试网页'}), ['playwright-cli']);
 });
+
+test('editable Excel workbooks are discoverable in Research and Data with documented platform only', () => {
+  const ids = options => filter(skills, options).map(skill => skill.id);
+  for (const query of ['做 Excel 表格', 'Excel 公式', 'XLSX', '用 Claude Code 做 Excel 表格']) {
+    assert.deepEqual(ids({query,category:'research'}), ['anthropic-xlsx'], query);
+  }
+  assert.deepEqual(ids({query:'Excel 公式',platform:'Claude Code'}), ['anthropic-xlsx']);
+  assert.deepEqual(ids({query:'Excel 公式',platform:'Codex'}), []);
+  assert.deepEqual(ids({query:'Excel 公式',category:'dev'}), []);
+  assert.ok(ids({query:'查论文',category:'research'}).includes('huggingface-papers'));
+});

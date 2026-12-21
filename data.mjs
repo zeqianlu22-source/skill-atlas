@@ -803,5 +803,27 @@ export const skills = [
     "licenseUrl": "https://github.com/wedsamuel1230/embedded-engineering-skills/blob/02744ef4682b97ec3d2f55c6d91d744b3563e08a/LICENSE",
     "featured": false,
     "checked": "2026-12-18"
+  },
+  {
+    "id": "anthropic-xlsx",
+    "name": "XLSX（Excel 表格）",
+    "category": "research",
+    "publisher": "Anthropic",
+    "summary": "用 Claude Code 新建或编辑可继续修改的 .xlsx 工作簿，保留单元格公式，整理和分析表格数据。",
+    "tags": [
+      "做 Excel 表格",
+      "Excel 公式",
+      "可编辑工作簿",
+      "XLSX"
+    ],
+    "caution": "文件读写用 Python / openpyxl，重算公式需 LibreOffice。先在副本上操作；外部链接、宏和部分新公式不能保证保留。不适用于 Google Sheets API 集成。Claude Code 支持按官方清单核对。",
+    "platforms": [
+      "Claude Code"
+    ],
+    "source": "https://github.com/anthropics/skills/blob/2c5958ecac7cee2b583967a2c4981d0f4a75c579/skills/xlsx/SKILL.md",
+    "license": "Apache-2.0",
+    "licenseUrl": "https://github.com/anthropics/skills/blob/2c5958ecac7cee2b583967a2c4981d0f4a75c579/skills/xlsx/LICENSE.txt",
+    "featured": false,
+    "checked": "2026-12-20"
   }
 ];
