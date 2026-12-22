@@ -111,6 +111,8 @@ dialog::backdrop {background:#21243965}
 #detail-title {margin:0 46px 6px 0;overflow-wrap:anywhere;font-size:1.52rem;line-height:1.25;letter-spacing:-.03em}
 .detail-meta,.detail-inner dd {color:var(--secondary)}
 .detail-actions {display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:19px}
+.detail-share-status:not(:empty) {margin-top:6px;color:var(--secondary);font-size:.85rem}
+.detail-share-url {width:100%;min-height:44px;margin-top:6px;padding:7px 9px;border:1px solid var(--border);border-radius:9px;background:var(--panel)}
 .detail-inner dt {font-weight:700;margin-top:11px}
 .detail-inner dd {margin-left:0;overflow-wrap:anywhere}
 

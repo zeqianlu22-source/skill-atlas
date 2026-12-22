@@ -24,7 +24,22 @@ function openDetail(item){
  h.id='detail-title';
  const dl=make('dl'); for(const [label,value] of [['支持或适用格式',item.platforms.join(' / ')],['使用前先看',item.caution],['核对日期',item.checked]])dl.append(make('dt','',label),make('dd','',value));
  const actions=make('div','detail-actions');actions.append(link('查看上游说明',item.source,'btn primary'),link('查看许可证',item.licenseUrl,'btn ghost'),link('在 GitHub 公开纠错',issueUrl('correction',item.name),'text-link'));
- area.replaceChildren(h,meta,text,dl,actions);dialog.showModal();
+ const share=make('button','text-link','复制此技能链接');share.type='button';actions.append(share);
+ const status=make('div','detail-share-status');status.setAttribute('role','status');
+ const manual=make('input','detail-share-url');manual.type='text';manual.readOnly=true;manual.hidden=true;manual.setAttribute('aria-label','此技能的链接');
+ share.addEventListener('click',async()=>{
+  const url=new URL(location.href);url.search='';url.searchParams.set('skill',item.id);url.hash='directory';
+  status.textContent='';
+  try{
+   await navigator.clipboard.writeText(url.href);
+   manual.hidden=true;status.textContent='已复制技能链接';
+  }catch{
+   if(!dialog.open||!area.contains(manual))return;
+   manual.value=url.href;manual.hidden=false;manual.focus();manual.select();
+   status.textContent='无法自动复制，请手动复制链接。';
+  }
+ });
+ area.replaceChildren(h,meta,text,dl,actions,status,manual);dialog.showModal();
 }
 dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close();});
 function card(x){
@@ -77,4 +92,15 @@ function render(){
  if(url.href!==location.href) history.replaceState(null,'',url);
 }
 render();
+if(params.has('skill')){
+ const item=skills.find(skill=>skill.id===params.get('skill'));
+ const clearDetailLink=()=>{
+  const url=new URL(location.href);url.searchParams.delete('skill');history.replaceState(null,'',url);
+ };
+ if(item){
+  const heading=$('directory-title');heading.setAttribute('tabindex','-1');heading.focus({preventScroll:true});
+  dialog.addEventListener('close',clearDetailLink,{once:true});
+  openDetail(item);
+ }else clearDetailLink();
+}
 particleField($('particles'),$('motion'));
