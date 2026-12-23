@@ -198,3 +198,14 @@ test('editable Excel workbooks are discoverable in Research and Data with docume
   assert.deepEqual(ids({query:'Excel 公式',category:'dev'}), []);
   assert.ok(ids({query:'查论文',category:'research'}).includes('huggingface-papers'));
 });
+
+test('editable Word documents and review tasks are discoverable in Writing and Workflow', () => {
+  const ids = options => filter(skills, options).map(skill => skill.id);
+  for (const query of ['做 Word 文档','Word 修订痕迹','编辑 DOCX','用 Claude Code 做 Word 文档','Word 排版']) {
+    assert.deepEqual(ids({query,category:'writing'}), ['anthropic-docx'], query);
+  }
+  assert.deepEqual(ids({query:'Word 修订痕迹',platform:'Claude Code'}), ['anthropic-docx']);
+  assert.deepEqual(ids({query:'Word 修订痕迹',platform:'Codex'}), []);
+  assert.deepEqual(ids({query:'Word 排版',category:'research'}), []);
+  assert.deepEqual(ids({query:'Excel 公式',category:'research'}), ['anthropic-xlsx']);
+});

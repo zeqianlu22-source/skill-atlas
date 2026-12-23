@@ -825,5 +825,29 @@ export const skills = [
     "licenseUrl": "https://github.com/anthropics/skills/blob/2c5958ecac7cee2b583967a2c4981d0f4a75c579/skills/xlsx/LICENSE.txt",
     "featured": false,
     "checked": "2026-12-20"
+  },
+  {
+    "id": "anthropic-docx",
+    "name": "DOCX（Word 文档）",
+    "category": "writing",
+    "publisher": "Anthropic",
+    "summary": "创建和编辑 Word 文档，整理标题、表格与页码，并保留可审阅的修订痕迹和批注。",
+    "tags": [
+      "做 Word 文档",
+      "编辑 DOCX",
+      "Word 修订痕迹",
+      "Word 排版",
+      "Word 批注",
+      "可编辑文档"
+    ],
+    "caution": "依任务需 Node.js docx、Python、Pandoc、LibreOffice、Poppler。先操作副本，检查修订作者和文档结构，导出后逐页查看。Claude Code 支持按官方清单核对，未运行上游技能。",
+    "platforms": [
+      "Claude Code"
+    ],
+    "source": "https://github.com/anthropics/skills/blob/719bc4d770751e89b8937629f83a2f87bcdef070/skills/docx/SKILL.md",
+    "license": "Apache-2.0",
+    "licenseUrl": "https://github.com/anthropics/skills/blob/719bc4d770751e89b8937629f83a2f87bcdef070/skills/docx/LICENSE.txt",
+    "featured": false,
+    "checked": "2026-12-22"
   }
 ];
