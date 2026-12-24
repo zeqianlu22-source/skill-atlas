@@ -20,8 +20,8 @@ for(const [k,name] of [['','全部'],...Object.entries(cats).map(([k,v])=>[k,v[0
 for(const key of ['correction','submission','feedback']) $('feedback-'+key).href=issueUrl(key);
 const dialog=$('detail');
 function openDetail(item){
- const area=$('detail-content'), h=make('h2','',item.name), text=make('p','',item.summary), meta=make('p','detail-meta',item.publisher+' · '+cats[item.category][0]+' · '+item.license);
- h.id='detail-title';
+ const area=$('detail-content'), text=make('p','',item.summary), meta=make('p','detail-meta',item.publisher+' · '+cats[item.category][0]+' · '+item.license);
+ $('detail-title').textContent=item.name;
  const dl=make('dl'); for(const [label,value] of [['支持或适用格式',item.platforms.join(' / ')],['使用前先看',item.caution],['核对日期',item.checked]])dl.append(make('dt','',label),make('dd','',value));
  const actions=make('div','detail-actions');actions.append(link('查看上游说明',item.source,'btn primary'),link('查看许可证',item.licenseUrl,'btn ghost'),link('在 GitHub 公开纠错',issueUrl('correction',item.name),'text-link'));
  const share=make('button','text-link','复制此技能链接');share.type='button';actions.append(share);
@@ -39,7 +39,7 @@ function openDetail(item){
    status.textContent='无法自动复制，请手动复制链接。';
   }
  });
- area.replaceChildren(h,meta,text,dl,actions,status,manual);dialog.showModal();
+ area.replaceChildren(meta,text,dl,actions,status,manual);dialog.showModal();area.scrollTop=0;
 }
 dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close();});
 function card(x){
