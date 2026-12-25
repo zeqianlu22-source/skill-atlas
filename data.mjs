@@ -813,18 +813,20 @@ export const skills = [
     "tags": [
       "做 Excel 表格",
       "Excel 公式",
+      "公式重算",
+      "重算公式",
       "可编辑工作簿",
       "XLSX"
     ],
-    "caution": "文件读写用 Python / openpyxl，重算公式需 LibreOffice。先在副本上操作；外部链接、宏和部分新公式不能保证保留。不适用于 Google Sheets API 集成。Claude Code 支持按官方清单核对。",
+    "caution": "需 Python（openpyxl、pandas、markitdown）与 LibreOffice。新版在副本重算并仅回写计算值；即使 success 也检查 not_computed，部分新公式、跨文件引用仍可能无值或过期。先备份并用 Excel 核对，宏、图形等复杂内容不保证保留。不适用于 Google Sheets API。Claude Code 支持按官方清单核对，未运行上游技能。",
     "platforms": [
       "Claude Code"
     ],
-    "source": "https://github.com/anthropics/skills/blob/2c5958ecac7cee2b583967a2c4981d0f4a75c579/skills/xlsx/SKILL.md",
+    "source": "https://github.com/anthropics/skills/blob/719bc4d770751e89b8937629f83a2f87bcdef070/skills/xlsx/SKILL.md",
     "license": "Apache-2.0",
-    "licenseUrl": "https://github.com/anthropics/skills/blob/2c5958ecac7cee2b583967a2c4981d0f4a75c579/skills/xlsx/LICENSE.txt",
+    "licenseUrl": "https://github.com/anthropics/skills/blob/719bc4d770751e89b8937629f83a2f87bcdef070/skills/xlsx/LICENSE.txt",
     "featured": false,
-    "checked": "2026-12-20"
+    "checked": "2026-12-24"
   },
   {
     "id": "anthropic-docx",

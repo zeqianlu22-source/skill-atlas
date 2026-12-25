@@ -209,3 +209,12 @@ test('editable Word documents and review tasks are discoverable in Writing and W
   assert.deepEqual(ids({query:'Word 排版',category:'research'}), []);
   assert.deepEqual(ids({query:'Excel 公式',category:'research'}), ['anthropic-xlsx']);
 });
+
+test('spreadsheet formula recalculation is discoverable without implying broader client support', () => {
+  const ids = options => filter(skills, options).map(skill => skill.id);
+  for (const query of ['Excel 公式重算','重算公式','用 Claude Code 重算公式']) {
+    assert.deepEqual(ids({query,category:'research'}), ['anthropic-xlsx'], query);
+  }
+  assert.deepEqual(ids({query:'Excel 公式重算',platform:'Codex'}), []);
+  assert.deepEqual(ids({query:'重算公式',category:'writing'}), []);
+});
