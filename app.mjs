@@ -101,6 +101,13 @@ if(params.has('skill')){
   const heading=$('directory-title');heading.setAttribute('tabindex','-1');heading.focus({preventScroll:true});
   dialog.addEventListener('close',clearDetailLink,{once:true});
   openDetail(item);
+  // Initial fragment scrolling may clear the modal's focus before load.
+  // Repair it only if the original detail is still open and focus is outside.
+  window.addEventListener('load',()=>requestAnimationFrame(()=>{
+   if(dialog.open&&new URL(location.href).searchParams.get('skill')===item.id&&!dialog.contains(document.activeElement)){
+    dialog.querySelector('.close').focus({preventScroll:true});
+   }
+  }),{once:true});
  }else clearDetailLink();
 }
 particleField($('particles'),$('motion'));
