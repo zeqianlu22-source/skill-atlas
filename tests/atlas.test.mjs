@@ -218,3 +218,24 @@ test('spreadsheet formula recalculation is discoverable without implying broader
   assert.deepEqual(ids({query:'Excel 公式重算',platform:'Codex'}), []);
   assert.deepEqual(ids({query:'重算公式',category:'writing'}), []);
 });
+
+test('omitting the space between Chinese and Latin words does not change search results', () => {
+  const ids = options => filter(skills, options).map(skill => skill.id);
+  for (const [compact, spaced, id] of [
+    ['Excel公式','Excel 公式','anthropic-xlsx'],
+    ['做Excel表格','做 Excel 表格','anthropic-xlsx'],
+    ['Word排版','Word 排版','anthropic-docx'],
+    ['用Claude Code做Word文档','用 Claude Code 做 Word 文档','anthropic-docx'],
+    ['编译Arduino','编译 Arduino','arduino-cli-skill'],
+    ['DOI转BibTeX','DOI 转 BibTeX','citation-management'],
+    ['可编辑ＰＰＴＸ','可编辑 PPTX','rich627-slides'],
+  ]) {
+    assert.deepEqual(ids({query:compact}), [id], compact);
+    assert.deepEqual(ids({query:compact}), ids({query:spaced}), compact);
+  }
+  assert.deepEqual(ids({query:'Excel公式',platform:'Codex'}), []);
+  assert.deepEqual(ids({query:'Word排版',category:'research'}), []);
+  assert.deepEqual(ids({query:'Excel不存在'}), []);
+  // A platform phrase must still be read as one before its words are separated.
+  assert.ok(ids({query:'用Codex测试'}).includes('test-driven-development'));
+});

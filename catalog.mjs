@@ -1,6 +1,8 @@
 export const repo = 'https://github.com/zeqianlu22-source/skill-atlas';
 const copilotPlatform='GitHub Copilot CLI';
 const copilotTerms=new Set(['github','copilot','cli']);
+// Chinese typists often omit the space beside Latin words: read Excel公式 as Excel 公式.
+const spaceLatin = text => text.replace(/\p{Script=Han}(?=[a-z0-9])|[a-z0-9](?=\p{Script=Han})/gu,'$& ');
 const norm = value => String(value ?? '').normalize('NFKC').toLocaleLowerCase();
 export function filter(items, {query='',category='',platform=''} = {}) {
   const text=norm(query).trim();
@@ -18,15 +20,15 @@ export function filter(items, {query='',category='',platform=''} = {}) {
   }
   // An explicit Copilot task must respect the user's selected platform before literal matching.
   const copilot=text.match(/^用\s*(?:github\s*)?copilot(?:\s*cli)?\s*([\p{Script=Han}].*)$/u);
-  if(copilot) return platform && platform!==copilotPlatform ? [] : match(copilot[1],copilotPlatform);
+  if(copilot) return platform && platform!==copilotPlatform ? [] : match(spaceLatin(copilot[1]),copilotPlatform);
   const direct=match(text,platform);
   if(direct.length) return direct;
   // Recognize a platform in a Chinese task phrase without changing the selected filters.
   const phrase=text.match(/^用\s*(codex|claude\s*code)\s*([\p{Script=Han}].*)$/u);
-  if(!phrase) return direct;
+  if(!phrase) return match(spaceLatin(text),platform);
   const requestedPlatform=phrase[1]==='codex'?'Codex':'Claude Code';
   if(platform && platform!==requestedPlatform) return direct;
-  return match(phrase[2],requestedPlatform);
+  return match(spaceLatin(phrase[2]),requestedPlatform);
 }
 export function canRecoverByClearingPlatform(items, state) {
   return Boolean(state.platform && filter(items,state).length===0 && filter(items,{...state,platform:''}).length);
