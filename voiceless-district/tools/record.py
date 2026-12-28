@@ -298,9 +298,9 @@ def chat(g, picks, cap=40.0, lines=99):
         T = g.talk
         k += 1
         ks = []
-        if T.phase == "line" and T.reveal >= len(T.line.text) and (T.voice is None or T.voice.done()):
+        if T.phase == "line" and T.reveal >= len(T.line.text):
             hold += 1
-            if hold > 9:
+            if hold > 9 + len(T.line.text) * 0.6:
                 ks = ["space"]
                 hold = 0
                 lines -= 1

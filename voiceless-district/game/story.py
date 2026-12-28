@@ -11,10 +11,10 @@ OPS = re.compile(r"\s*(\(|\)|&|\||!|[A-Za-z_][\w.]*(?:\s*(?:>=|<=|==|<|>)\s*\d+)
 class Line:
     """剧本中的一句话及其手势、表情"""
 
-    __slots__ = ("who", "gest", "mood", "text", "eff", "voice")
+    __slots__ = ("who", "gest", "mood", "text", "eff")
 
     def __init__(self, who, gest, mood, text, eff=()):
-        self.who, self.gest, self.mood, self.text, self.eff, self.voice = who, gest, mood, text, list(eff), None
+        self.who, self.gest, self.mood, self.text, self.eff = who, gest, mood, text, list(eff)
 
 
 class Choice:

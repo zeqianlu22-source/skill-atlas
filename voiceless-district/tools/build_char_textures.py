@@ -1,5 +1,6 @@
 """人物贴图构建：从 CC0 皮肤/服装贴图裁剪、去标、改制，并程序化绘制机械/皮革/织物/电子眼贴图。
 输出 assets/char/hi/*.webp (1024，衣物 A=自发光遮罩，头部皮肤) 与 lo/*.webp (512)。
+另输出 hair/（发丝 2048）与 facen/（肤质法线）。
 用法: python tools/build_char_textures.py <ara3d-data/assets 目录>
 """
 
@@ -70,15 +71,6 @@ SKINS = [
 ]
 for s in SKINS:
     im = Image.open(f"{SRC}/skin_{s}.jpg").convert("RGB")
-    n = im.size[0]
-    box = [int(b * n) for b in HEAD]
-    head = im.crop(box).resize((1024, 1024), Image.LANCZOS)
-    a = np.asarray(head).astype(float)
-    lum = a.mean(-1)
-    # 轻微提高局部对比，近景皮肤更有细节
-    a = np.clip(a + (a - gaussian_filter(a, (3, 3, 0))) * 0.8, 0, 255)
-    head = Image.fromarray(a.astype("u1"))
-    save("hi", "head_" + s, rgba(head, Image.new("L", (1024, 1024), 0)))
     body = im.resize((512, 512), Image.LANCZOS)
     bl = body.filter(ImageFilter.GaussianBlur(26))
     m = Image.new("L", (512, 512), 0)
@@ -195,44 +187,7 @@ for i in (1, 2, 3, 4, 5):
 hat = Image.open(f"{SRC}/outfit_fedora01.jpg").convert("L").point(lambda v: min(255, int(v * 1.6))).convert("RGBA")
 save("lo", "fedora", hat)
 
-# ------------------------------------------------------------ 毛发 / 眼 / 牙
-for h in [
-    "afro01",
-    "bob01",
-    "bob02",
-    "braid01",
-    "culturalibre_hair_01",
-    "culturalibre_hair_02",
-    "elvs_double_mh_braid",
-    "elvs_french_braid_variation",
-    "elvs_reverse_french_braid_bun",
-    "long01",
-    "ponytail01",
-    "rehmanpolanski_hair_bun_brown",
-    "short01",
-    "short02",
-    "short03",
-    "short04",
-    "toigo_blunt_bob",
-    "toigo_blunt_bob_with_bangs",
-    "toigo_curled_under_bob_with_bangs",
-    "toigo_inverted_bob",
-]:
-    im = Image.open(f"{SRC}/hair_{h}_dye.png").convert("RGBA")
-    a = np.asarray(im.resize((512, 512), Image.LANCZOS)).astype(float)
-    g = a[..., :3].mean(-1)
-    m = a[..., 3] > 128
-    g = np.clip((g - g[m].mean()) / max(g[m].std(), 1) * 38 + 150, 30, 255)  # 统一亮度分布，方便染色
-    # 透明区域颜色外扩，防止边缘发黑
-    k = gaussian_filter(m.astype(float), 6)
-    gg = gaussian_filter(np.where(m, g, 0), 6) / np.maximum(k, 0.02)
-    g = np.where(m, g, np.clip(gg, 60, 255))
-    save("lo", "hair_" + h, Image.fromarray(np.dstack([g, g, g, a[..., 3]]).clip(0, 255).astype("u1")))
-im = Image.open(f"{SRC}/hair_culturalibre_hair_05_dye.jpg").convert("L")
-save("lo", "hair_culturalibre_hair_05", Image.merge("RGBA", (im, im, im, Image.new("L", im.size, 255))))
-for b in (1, 3, 4, 7, 10):
-    im = Image.open(f"{SRC}/eyebrows_eyebrow{b:03d}.png").convert("RGBA")
-    save("lo", f"brow{b}", Image.merge("RGBA", [Image.new("L", im.size, 255)] * 3 + [im.split()[3]]))
+# ------------------------------------------------------------ 睫毛 / 眼 / 牙
 for b in (1, 2):
     im = Image.open(f"{SRC}/eyelashes_eyelashes{b:02d}.png").convert("RGBA")
     save("lo", f"lash{b}", Image.merge("RGBA", [Image.new("L", im.size, 12)] * 3 + [im.split()[3]]))
@@ -367,12 +322,35 @@ tile("carbon", 0.35 + 0.35 * cf, cf, 1.2)
 tile("rubber", 0.5 + 0.15 * n2 + 0.1 * n1, np.sin(yy * 64 * np.pi * 2) * 0.5 + 0.5, 3.0)
 tile("plain", 0.85 + 0.1 * n1, n1 * 0.5 + n2 * 0.15, 1.0)
 tile("white", np.ones((N, N)), n1 * 0, 1.0)
-# 发束贴图（莫西干/寸头）：竖向纤维，边缘与尖端透明
-st = gaussian_filter(np.random.default_rng(9).random((N, N)), (40, 1.0), mode="wrap")
-st = (st - st.min()) / np.ptp(st)
-al = np.ones((N, N))
-al *= np.where(yy < 0.30, (st > (0.30 - yy) * 2.4), 1)  # v 向上为发梢
-save("lo", "hairstrip", Image.fromarray(np.dstack([90 + 165 * st] * 3 + [al * 255]).astype("u1")))
 
-json.dump(names, open(os.path.join(OUT, "textures.json"), "w"), indent=0)
-print({k: len(v) for k, v in names.items()})
+
+# ------------------------------------------------------------ 高清层：发丝 2048、肤质法线 1024×1536（脸部贴图由 build_characters.py 逐人烘焙）
+def hair_job(h):
+    if h == "strip":
+        im = faces.strip_sheet()
+    else:
+        p = f"{SRC}/hair_{h}_dye"
+        im = Image.open(p + (".png" if os.path.exists(p + ".png") else ".jpg"))
+        im = faces.strands(im, len(h), vertical=h == "culturalibre_hair_05")
+    im.save(f"{OUT}/hair/{h}.webp", quality=88, method=4, alpha_quality=90, exact=True)
+
+
+def skin_job(s):
+    faces.skin_normal(sys.argv[1], s).save(f"{OUT}/facen/{s}.webp", quality=92, method=4)
+
+
+if __name__ == "__main__":
+    import faces
+    from multiprocessing import Pool
+    from roster import ROSTER
+
+    names["face"] = [c["id"] for c in ROSTER]
+    names["facen"] = SKINS
+    names["hair"] = sorted({c["hair"][0] for c in ROSTER if c["hair"]} - {"mohawk", "cards"}) + ["strip"]
+    for d in ("face", "facen", "hair"):
+        os.makedirs(f"{OUT}/{d}", exist_ok=True)
+    with Pool(4) as pool:
+        pool.map(skin_job, SKINS, 1)
+        pool.map(hair_job, names["hair"], 1)
+    json.dump(names, open(os.path.join(OUT, "textures.json"), "w"), indent=0)
+    print({k: len(v) for k, v in names.items()})

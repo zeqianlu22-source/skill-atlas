@@ -32,7 +32,7 @@ class Actor:
         self.face = np.zeros(10)
         self.mood = None
         self.mouth = 0.0
-        self.mouth_w = 0.0
+        self.mouth_w = 0.5
         self.talk = 0.0
         self.blink = 1 + seed * 3
         self.brow = brow
@@ -143,8 +143,7 @@ class Actor:
         for n, v in FACE.get(face, {}).items():
             tg[MI[n]] += v
         m = self.mouth * self.talk
-        tt = self.t * 9.3
-        wide = 0.5 + 0.5 * math.sin(tt * 0.83 + self.sd * 9)
+        wide = self.mouth_w
         tg[MI["open"]] += m * 0.50
         tg[MI["ooh"]] += m * 0.45 * (1 - wide)
         tg[MI["eeh"]] += m * 0.40 * wide

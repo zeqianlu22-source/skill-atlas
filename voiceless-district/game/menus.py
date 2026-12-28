@@ -30,10 +30,10 @@ ROWS = [
     ("主音量", "master", (0.0, 1.0, 0.05)),
     ("音乐", "music", (0.0, 1.0, 0.05)),
     ("音效", "sfx", (0.0, 1.0, 0.05)),
-    ("人物语音", "voice", (0.0, 1.0, 0.05)),
     ("环境声", "ambient", (0.0, 1.0, 0.05)),
     ("对话", None, None),
     ("字幕大小", "subsize", (0.8, 1.4, 0.1)),
+    ("字幕速度", "subspeed", (0.5, 2.0, 0.1)),
     ("自动播放对白", "autoplay", "bool"),
 ]
 
@@ -220,7 +220,7 @@ class Menus:
         c.para(
             110,
             190,
-            "《失声区》是一款原创的第一人称叙事探索游戏。城市、人物、招牌广告、剧情与音乐均为本项目原创，由 Python 程序生成或组织；画面由自研的 ModernGL 延迟渲染引擎实时绘制。\n\n字体：Noto Sans/Serif CJK、Orbitron、Rajdhani（SIL Open Font License）。人体基础网格与皮肤贴图来自 MakeHuman 社区（CC0）。人物语音与歌声由 MeloTTS 普通话声库（MIT）经 sherpa-onnx（Apache 2.0）合成，再用 WORLD 声码器（BSD）按角色改变音高与音色，对应世界观里的“声纹面具”；没有使用真人录音。\n\n技术栈：Python、ModernGL、pygame-ce、NumPy、Pillow。",
+            "《失声区》是一款原创的第一人称叙事探索游戏。城市、人物、招牌广告、剧情与音乐均为本项目原创，由 Python 程序生成或组织；画面由自研的 ModernGL 延迟渲染引擎实时绘制。\n\n字体：Noto Sans/Serif CJK、Orbitron、Rajdhani（SIL Open Font License）。人体基础网格与皮肤贴图来自 MakeHuman 社区（CC0）。走路与跑步的姿态由 CMU 动作捕捉库的真人数据驱动（mocap.cs.cmu.edu，经 dm_control 整理，Apache 2.0）。配乐用 MuseScore General 音色库（MIT）与 Sonic Pi 采样（CC0）制作。全部对白以字幕呈现，没有配音。\n\n技术栈：Python、ModernGL、pygame-ce、NumPy、Pillow。",
             25,
             1150,
             WHITE,

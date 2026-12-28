@@ -14,20 +14,23 @@ VFMT, VATT = "3f 3i1 1u1 2f 4f1", ("in_p", "in_n", "in_m", "in_t", "in_c")
 
 def shrink(im, size):
     """逐通道缩放：Pillow 会按 alpha 预乘整图缩放，而这里的 alpha 存的是遮罩，预乘会把颜色抹黑"""
-    return Image.merge(im.mode, [c.resize((size, size), Image.LANCZOS) for c in im.split()])
+    return Image.merge(im.mode, [c.resize(size, Image.LANCZOS) for c in im.split()])
 
 
-def _img(path, size=None, mode="RGBA"):
-    im = Image.open(path).convert(mode)
-    if size and im.size != (size, size):
+def _img(path, size=None, bands="RGBA"):
+    im = Image.open(path).convert("RGBA" if "A" in bands else "RGB")
+    if bands not in ("RGB", "RGBA"):
+        im = Image.merge("RGB"[: len(bands)] if len(bands) > 2 else "LA", [im.getchannel(b) for b in bands])
+    if size and im.size != size:
         im = shrink(im, size)
     return im.transpose(Image.FLIP_TOP_BOTTOM).tobytes()
 
 
-def tex_array(ctx, paths, size, comps=4, aniso=8, clamp=False):
+def tex_array(ctx, paths, size, bands="RGBA", aniso=8, clamp=False):
+    size = size if isinstance(size, tuple) else (size, size)
     with ThreadPoolExecutor(4) as ex:
-        data = b"".join(ex.map(lambda p: _img(p, size, "RGBA" if comps == 4 else "RGB"), paths))
-    t = ctx.texture_array((size, size, len(paths)), comps, data, alignment=1)
+        data = b"".join(ex.map(lambda p: _img(p, size, bands), paths))
+    t = ctx.texture_array((*size, len(paths)), len(bands), data, alignment=1)
     t.build_mipmaps()
     t.filter = (moderngl.LINEAR_MIPMAP_LINEAR, moderngl.LINEAR)
     t.anisotropy = aniso
@@ -140,6 +143,20 @@ class Models:
 CFMT, CATT = "3u2 1u2 4i1 2u2 4u1 4f1", ("in_p", "in_m", "in_n", "in_t", "in_b", "in_w")
 
 
+def strand_tex(ctx, aniso, n=512):
+    """直发丝细节：横向逐丝明暗、纵向缓慢变化，四方连续"""
+    r = np.random.default_rng(5)
+    F = np.fft.fftfreq(n)
+    fx, fy = np.meshgrid(F * n, F * n)
+    w = np.exp(-((fy / 5.0) ** 2)) * np.exp(-((np.abs(fx) / 150.0) ** 4)) * (0.25 + np.abs(fx) / 90.0)
+    x = np.fft.ifft2(np.fft.fft2(r.normal(size=(n, n))) * w).real
+    t = ctx.texture((n, n), 1, (np.clip(0.5 + 0.17 * x / x.std(), 0, 1) * 255).astype("u1").tobytes())
+    t.build_mipmaps()
+    t.filter = (moderngl.LINEAR_MIPMAP_LINEAR, moderngl.LINEAR)
+    t.anisotropy = aniso
+    return t
+
+
 class CharMesh:
     """一名人物的网格、骨骼绑定与分级细节"""
 
@@ -201,7 +218,7 @@ class Assets:
         self.sign = tex_array(ctx, [f"{W}/sign{i}.webp" for i in range(ns)], 2048 // h, aniso=aniso, clamp=True)
         ap = [f"{ASSETS}/tex/ad{i}.webp" for i in range(8)]
         self.ad = (
-            tex_array(ctx, ap, 1024 // h, 3, aniso, True)
+            tex_array(ctx, ap, 1024 // h, "RGB", aniso, True)
             if all(map(os.path.exists, ap))
             else ctx.texture_array((4, 4, 8), 3, bytes([90, 40, 120]) * 128)
         )
@@ -211,6 +228,16 @@ class Assets:
             tex_array(ctx, [f"{C}/{k}/{x}.webp" for x in tx[k]], z // h, aniso=aniso)
             for k, z in (("hi", 1024), ("lo", 512), ("nrm", 512))
         ]
+        self.face, self.facen, self.hair, self.flow = [
+            tex_array(ctx, [f"{C}/{k}/{x}.webp" for x in tx[k]], (w // h, z // h), b, aniso)
+            for k, w, z, b in (
+                ("face", 1024, 1536, "RGBA"),
+                ("facen", 1024, 1536, "RG"),
+                ("hair", 2048, 2048, "RA"),
+                ("hair", 512, 512, "GB"),
+            )
+        ]
+        self.strand = strand_tex(ctx, aniso)
         progress("展开光照体积", 0.62)
         b = np.load(W + "/bake.npz")
         self.gi, self.full = [[self._vol(b[k][..., c, :]) for c in range(3)] for k in ("gi", "full")]
@@ -230,7 +257,7 @@ class Assets:
     def _strip(self, path, n, size, aniso, _):
         im = Image.open(path).convert("RGBA")
         d = b"".join(
-            shrink(im.crop((0, i * 512, 512, i * 512 + 512)), size).transpose(Image.FLIP_TOP_BOTTOM).tobytes() for i in range(n)
+            shrink(im.crop((0, i * 512, 512, i * 512 + 512)), (size, size)).transpose(Image.FLIP_TOP_BOTTOM).tobytes() for i in range(n)
         )
         t = self.ctx.texture_array((size, size, n), 4, d)
         t.build_mipmaps()

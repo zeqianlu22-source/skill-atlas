@@ -4,6 +4,7 @@ import math
 import numpy as np
 from PIL import Image, ImageDraw
 from engine.ui.canvas import YEL, CYAN, MAG, RED, WHITE, GREY, DARK, GREEN, hexc
+from engine.audio.theme import sung
 from game.story import QUESTS, SHARDS, LAST, CLUES
 
 AREAS = {
@@ -374,6 +375,17 @@ class Hud:
         (c.glitch if t < 0.5 else c.text)(x, y, self.area, 46, WHITE, u, "b", 0.5)
         c.text(x, y + 44, AREAS.get(self.area, ""), 19, CYAN, u * 0.9, "o", 0.5, 6)
 
+    def lyric(self, c, y):
+        """歌词字幕：整句先以暗色出现，随旋律逐字点亮"""
+        q = self.g.audio.singing()
+        if not q:
+            return
+        i, b = q
+        tx = SHARDS[i][1]
+        a = min(1.0, b * 1.5 + 0.4) * min(1.0, max(0.0, (9 - b) * 1.2))
+        c.text(c.W / 2, y, tx, 36, WHITE, 0.45 * a, "s", 0.5, 9, 0.95)
+        c.text(c.W / 2, y, tx, 36, YEL, a, "s", 0.5, 9, n=sung(tx, i, b))
+
     def _world_tags(self, c):
         g = self.g
         r = g.crowd.rig
@@ -459,6 +471,10 @@ class Hud:
             c.text(x + 34 + kw, y + 99, t.hint, 21, WHITE, a, "b")
 
     # ---------------------------------------------------------------- 对话界面
+    def shade(self, c, y, y1, a):
+        """字幕底：由 y1 向上渐隐到 y，没有硬边"""
+        c.rect(0, y, c.W, y1 - y, (0, 0, 0), 0, (0, 0, 0), a)
+
     def dialog(self, c, T, inp):
         g = self.g
         m = T.mix if T.phase in ("enter", "exit") else 1.0
@@ -475,8 +491,7 @@ class Hud:
                 L = c.wrap(l.text, 27 * sz, 900, "s")
                 y = c.H - bar - 46 - (len(L) - 1) * 42 * sz
                 k = int(T.reveal)
-                c.rect(c.W / 2 - 540, y - 54, 540, 42 * len(L) * sz + 60, (0, 0, 0), 0, (0, 0, 0), 0.5, True)
-                c.rect(c.W / 2, y - 54, 540, 42 * len(L) * sz + 60, (0, 0, 0), 0.5, (0, 0, 0), 0, True)
+                self.shade(c, y - 144, c.H - bar, 0.55)
                 for ln in L:
                     c.text(c.W / 2, y, ln, 27 * sz, (0.86, 0.92, 1.0), 0.95 * u, "s", 0.5, n=k)
                     k -= len(ln.replace(" ", ""))
@@ -485,34 +500,32 @@ class Hud:
             else:
                 me = l.who == "me"
                 cc = YEL if me else col
-                w = 1120
-                L = c.wrap(l.text, 30 * sz, w - 90)
-                h = 70 + 46 * sz * len(L)
-                x = c.W / 2 - w / 2
-                y = c.H - bar - 24 - h
-                c.panel(x, y, w, h, DARK, 0.76 * u, cc, 0.55 * u, (0, 26, 0, 26))
-                c.rect(x, y, 5, h - 26, cc, u)
+                L = c.wrap(l.text, 34 * sz, 1060)
+                h = 58 + 50 * sz * len(L)
+                y = c.H - bar - 30 - h
+                self.shade(c, y - 116, c.H - bar, 0.75 * u)
                 nm = "采声人（你）" if me else n.d["name"]
-                c.text(x + 34, y + 37, nm, 25, cc, u, "b")
-                nw = c.measure(nm, 25, "b")
-                c.text(x + 48 + nw, y + 36, "代号 回声" if me else f"{n.d['job']} / {n.d['tag']}", 17, WHITE, 0.6 * u)
-                if not me:
-                    c.wave(
-                        x + w - 236, y + 14, 190, 28, 30, 0.12 + (T.voice.level() if T.voice else T.a.mouth) * 0.95, cc, 0.9 * u
-                    )
+                sb = "代号 回声" if me else f"{n.d['job']} / {n.d['tag']}"
+                nw, sw = c.measure(nm, 25, "b"), c.measure(sb, 17)
+                x = c.W / 2 - (nw + 14 + sw) / 2
+                c.text(x, y + 24, nm, 25, cc, u, "b")
+                c.text(x + nw + 14, y + 23, sb, 17, WHITE, 0.65 * u)
+                lv = 0.10 + 0.95 * T.a.mouth if not me else 0.10
+                for s in (-1, 1):  # 名字两侧的声纹随口型起伏
+                    c.wave(c.W / 2 + s * ((nw + 14 + sw) / 2 + 100) - 70, y + 3, 140, 26, 24, lv, cc, 0.8 * u)
                 k = int(T.reveal)
-                yy = y + 80
+                yy = y + 76 * sz
                 for ln in L:
-                    c.text(x + 34, yy, ln, 30 * sz, WHITE, u, "r", n=max(0, k))
+                    c.text(c.W / 2, yy, ln, 34 * sz, WHITE, u, "r", 0.5, shadow=0.95, n=max(0, k))
                     k -= len(ln.replace(" ", ""))
-                    yy += 46 * sz
+                    yy += 50 * sz
                 if T.reveal >= len(l.text):
                     b = 4 * math.sin(g.t * 5)
-                    c.poly(x + w - 34, y + h - 22 + b, 7, 3, math.pi, cc, 0.95)
+                    c.poly(c.W / 2 + 560, y + h - 26 + b, 7, 3, math.pi, cc, 0.95)
             if T.gname and T.gt > 0:
                 q = min(1, T.gt * 3) * u
                 x = c.W / 2 - 560
-                y = c.H - bar - 24 - 70 - 46 * sz * max(1, len(c.wrap(l.text, 30 * sz, 1030))) - 20
+                y = c.H - bar - 30 - 58 - 50 * sz * max(1, len(c.wrap(l.text, 34 * sz, 1060))) - 24
                 c.ring(x + 10, y - 7, 6, 2, CYAN, q, 0, 6.28 * min(1, T.gt / 3))
                 c.text(x + 28, y, f"动作识别  {T.gname}", 18, CYAN, q, "b", sp=1)
         if T.phase == "choice" and T.opts:

@@ -128,8 +128,7 @@ class Ending:
             c.text(c.W / 2, 280, ENDINGS[self.kind][0], 66, WHITE, q, "s", 0.5, 14)
         W = c.wrap(self.pages[k], 29, 1080, "s")
         y = c.H - 150 - 46 * (len(W) - 1)
-        c.rect(c.W / 2 - 660, y - 60, 660, 46 * len(W) + 60, (0, 0, 0), 0, (0, 0, 0), 0.55 * a, True)
-        c.rect(c.W / 2, y - 60, 660, 46 * len(W) + 60, (0, 0, 0), 0.55 * a, (0, 0, 0), 0, True)
+        self.g.hud.shade(c, y - 150, c.H - 96, 0.7 * a)
         n = int(self.u * 11)
         for l in W:
             c.text(c.W / 2, y, l, 29, (0.90, 0.95, 1.0), a, "s", 0.5, n=max(0, n))
@@ -332,7 +331,7 @@ class Game:
             self.new_q = auto_tier(self.ctx) if v == "自动" else v  # 界面绘制途中不能重建贴图，留到下一帧开头
         elif k == "dynres" and not v:
             self.r.dyn = 1.0
-        elif k in ("master", "music", "sfx", "voice", "ambient"):
+        elif k in ("master", "music", "sfx", "ambient"):
             self.audio.volumes(self.set)
         elif k in ("fullscreen", "resolution", "vsync"):
             self.on_window(k)
@@ -489,7 +488,6 @@ class Game:
                 self.last_bark = self.t
                 b = self.rnd.choice(n.d["barks"])
                 self.hud.say(n, b)
-                b.startswith("（") or self.audio.voice(n.id, b, lambda n=n: self.crowd.rig.head(n.i), 0.8)
                 break
 
     def _targets(self, dt):
@@ -800,6 +798,7 @@ class Game:
         sc.fade = (0, 0, 0, 0)
         sc.glitch = max(0.0, 0.55 * self.hud.flash, 0.8 * (1 - p))
         sc.wind = (0.35 + 0.15 * math.sin(self.t * 0.3), 0.15)
+        sc.wb = (1.0, 1.0, 1.0)
         sc.focus = self.crowd.rig.head(self.talk.n.i) if self.talk and self.talk.mix > 0.5 else None
         if self.talk:
             z, k = self.talk.dof(e)
@@ -807,13 +806,23 @@ class Game:
             h = self.crowd.rig.head(self.talk.n.i)
             rr = norm(np.cross(f, (0, 1, 0)))
             q = 0 if self.talk.id == "ting" else k
-            sc.key = (h - f * 1.1 + rr * 0.75 + (0, 0.55, 0), np.array([1.02, 0.98, 1.10]) * 0.34 * q * self.key_gain())
+            gain, expo, wb = self.meter(h)
+            sc.key = (h - f * 1.1 + rr * 0.75 + (0, 0.55, 0), np.array([1.02, 0.98, 1.10]) * 0.34 * q * gain)
+            if self.talk.id != "ting":
+                sc.expo *= 1 + (expo - 1) * k
+                sc.wb = tuple(1 + (wb - 1) * k)
         return back
 
-    def key_gain(self):
-        """对话补光随环境亮度自适应；现场光颜色越单一，中性补光越强，保证五官可读"""
-        c = np.maximum(self.stage._light_at(self.crowd.rig.head(self.talk.n.i)), 1e-3)
-        return (0.55 + 1.9 * (1 - c.min() / c.max()) ** 2) / max(0.35, min(2.2, 1.4 / (self.r.expo or 1.0)))
+    def meter(self, h):
+        """对脸测光：返回补光强度、曝光倍率、白平衡。脸已经够亮就收光，单色光下轻度校正，保证肤色与五官可读"""
+        c = np.maximum(self.stage._light_at(h), 1e-3)
+        e = self.r.expo or 1.0
+        m = (
+            float(c @ (0.2126, 0.7152, 0.0722)) * e * self.talk.n.d.get("shade", 1.0)
+        )  # 曝光后的面部受光，0.2 左右最合适；shade 为帽檐遮光
+        gain = (0.55 + 1.9 * (1 - c.min() / c.max()) ** 2) / max(0.35, min(2.2, 1.4 / e))
+        wb = np.clip((c.mean() / c) ** 0.3, 0.8, 1.3)
+        return gain * min(1.0, max(0.4, 0.24 / m)), min(1.15, max(0.6, (0.2 / m) ** 0.6)), wb / (wb @ (0.2126, 0.7152, 0.0722))
 
     def _ui(self, tg):
         c = self.cv
@@ -839,10 +848,13 @@ class Game:
             self.ending.draw(c)
         if self.mode == "play" and self.intro is not None:
             self._intro(c)
+        if not m.top:
+            self.hud.lyric(c, dict(ending=172, talk=150).get(self.mode, 320))
         if self.fade > 0:
             c.rect(0, 0, c.W, c.H, (0, 0, 0), self.fade)
         if m.top:
             m.frame(c, self.inp, self.sdt)
+            self.hud.lyric(c, c.H - 34)
         c.flush()
 
     def _intro(self, c):
@@ -931,5 +943,8 @@ class Game:
                 crowd=self.crowd,
                 info=self.info,
                 dip=self.dip,
+                run=self.player.run and self.mode == "play",
+                shards=self.story.d["shards"],
+                tone=self.talk.tone if self.talk else None,
             ),
         )

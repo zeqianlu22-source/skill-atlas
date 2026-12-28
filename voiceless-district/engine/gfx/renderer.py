@@ -133,6 +133,7 @@ class Scene:
         self.glitch = 0.0
         self.cut = False
         self.expo = 1.0
+        self.wb = (1.0, 1.0, 1.0)
         self.fog = 1.0
 
 
@@ -151,7 +152,7 @@ class Renderer:
             sg=P("static.vert", "static_g.frag"),
             sr=P("static.vert", "static_r.frag"),
             ss=P("static.vert", "shadow.frag", ("SHADOW",)),
-            cg=P("char.vert", "char_g.frag"),
+            cg=P("char.vert", "char_g.frag", ("VEL",)),
             cr=P("char.vert", "char_r.frag"),
             cs=P("char.vert", "shadow.frag", ("SHADOW", "CUT")),
             holo=P("char.vert", "holo.frag"),
@@ -186,6 +187,9 @@ class Renderer:
         self.ttex.filter = (moderngl.NEAREST, moderngl.NEAREST)
         self.btex = ctx.texture((63 * 3, 64), 4, dtype="f4")
         self.btex.filter = (moderngl.NEAREST, moderngl.NEAREST)
+        self.btex0 = ctx.texture((63 * 3, 64), 4, dtype="f4")  # 上一帧骨骼：算人物的逐像素运动矢量
+        self.btex0.filter = (moderngl.NEAREST, moderngl.NEAREST)
+        self.last = {}
         L = np.array(self.assets.info["lights"], "f4")
         self.slights = L
         self.slot, self.slot_key = [-1] * 6, [None] * 6
@@ -246,12 +250,13 @@ class Renderer:
             return f
 
         self.g0, self.g1, self.g2 = tex(r, d="f1", f=moderngl.NEAREST), tex(r, f=moderngl.NEAREST), tex(r, f=moderngl.NEAREST)
+        self.vel = tex(r, 2, f=moderngl.NEAREST)
         self.depth = ctx.depth_texture(r)
         self.depth.compare_func = ""
         self.depth.filter = (moderngl.NEAREST, moderngl.NEAREST)
         self.depth.repeat_x = self.depth.repeat_y = False
         own.append(self.depth)
-        self.gb = fbo([self.g0, self.g1, self.g2], self.depth)
+        self.gb = fbo([self.g0, self.g1, self.g2, self.vel], self.depth)
         h = (r[0] // 2, r[1] // 2)
         self.ao, self.ao2 = tex(h, d="f1"), tex(h, d="f1")
         self.aof, self.ao2f = fbo([self.ao]), fbo([self.ao2])
@@ -295,6 +300,9 @@ class Renderer:
             self.assets.hi,
             self.assets.lo,
             self.assets.nr,
+            self.assets.face,
+            self.assets.facen,
+            self.assets.hair,
         ):
             t.anisotropy = self.q["aniso"]
         self._alloc()
@@ -402,18 +410,22 @@ class Renderer:
         n = min(len(sc.chars) + len(sc.holos), 64)
         self.nb = n
         if n:
-            self.btex.write(
-                np.stack([np.asarray(c.bones, "f4") for c in (sc.chars + [h[0] for h in sc.holos])[:n]])
-                .reshape(n, 189, 4)
-                .tobytes(),
-                viewport=(0, 0, 189, n),
-            )
+            L = (sc.chars + [h[0] for h in sc.holos])[:n]
+            z = np.zeros(10, "f4")
+            now = [(np.array(c.bones, "f4"), np.array(c.root), z if c.morph is None else np.array(c.morph, "f4")) for c in L]
+            old = {} if self.prev is None else self.last
+            self.was = [old.get(id(c.mesh), v) for c, v in zip(L, now)]
+            self.last = {id(c.mesh): v for c, v in zip(L[: len(sc.chars)], now)}
+            for t, S in ((self.btex, now), (self.btex0, self.was)):
+                t.write(np.stack([v[0] for v in S]).reshape(n, 189, 4).tobytes(), viewport=(0, 0, 189, n))
 
     def _draw_chars(self, p, sc, pvp, sel=None, lod=0, shadow=False):
         pl = planes(pvp)
-        p.set(uProjView=pvp).tex(
-            tBones=self.btex, tHi=self.assets.hi, tLo=self.assets.lo, tNr=self.assets.nr, tNoise=self.assets.noise
+        a = self.assets
+        p.set(uProjView=pvp, uDither=float(self.q["taa"])).tex(
+            tBones=self.btex, tNr=a.nr, tFaceN=a.facen, tFlow=a.flow, tNoise=a.noise
         )
+        p.tex(tHi=a.hi, tLo=a.lo, tFace=a.face, tHair=a.hair, tStrand=a.strand)
         for i, c in enumerate(sc.chars[:64]):
             if (
                 (sel is not None and not sel(c))
@@ -424,6 +436,9 @@ class Renderer:
             p.set(uInst=i, uRoot=(*map(float, c.root), 0.0), uCharWet=float(c.wet) * sc.wet)
             m = np.zeros(10, "f4") if c.morph is None or shadow else np.asarray(c.morph, "f4")
             "uMorph" in p.u and p.u["uMorph"].write(m.tobytes())
+            if "uMorph0" in p.u:
+                _, r0, m0 = self.was[i]
+                p.set(uRoot0=(*map(float, r0), 0.0)).u["uMorph0"].write(m0.tobytes())
             c.mesh.draw(p, max(0, min(2, c.lod + lod)))
 
     def _draw_models(self, p, sc, pvp, rad=None):
@@ -597,6 +612,7 @@ class Renderer:
         self._draw_models(p, sc, VP)
         self._static(p, VP, cam.eye, q["detail"])
         ctx.disable(moderngl.CULL_FACE)
+        self.p["cg"].set(uVP0=VP0).tex(tBones0=self.btex0)
         self._draw_chars(self.p["cg"], sc, VP)
         # AO
         if q["ao"]:
@@ -682,8 +698,8 @@ class Renderer:
         ctx.blend_func = moderngl.ONE, moderngl.ZERO
         if q["taa"]:
             i = self.frame % 2
-            self.p["taa"].set(uTaa=(0.10, 0.0 if self.prev is None else 1.0, 0.0, 0.0))
-            self._pass("taa", self.histf[i], tCur=self.hdr, tHist=self.hist[1 - i], tDepth=self.depth)
+            self.p["taa"].set(uTaa=(0.10, 0.0 if self.prev is None else 1.0, jx / 2, jy / 2))
+            self._pass("taa", self.histf[i], tCur=self.hdr, tHist=self.hist[1 - i], tDepth=self.depth, tG2=self.g2, tVel=self.vel)
             cur = self.hist[i]
         self.prev = VP0
         if q["dof"] and sc.dof[3] > 0.01:
@@ -712,6 +728,7 @@ class Renderer:
             uFx=(0.010, 0.085, 1.0, float(sc.glitch)),
             uFade=tuple(map(float, sc.fade)),
             uGrade=(1.10, 1.0, 0.30, 0.32),
+            uWB=tuple(map(float, sc.wb)),
         )
         self._pass("final", tg, tHdr=cur, tBloom=self.bl[0][0], tNoise=a.noise)
         self.stats["tris"] = a.city.tris
@@ -725,7 +742,11 @@ class Renderer:
         self.holof.color_mask = (False,) * 4
         self.holof.use()
         self.holof.clear(depth=1.0)
-        p = self.p["holo"].set(uProjView=vp).tex(tBones=self.btex, tHi=a.hi, tLo=a.lo, tDepth=self.depth)
+        p = (
+            self.p["holo"]
+            .set(uProjView=vp)
+            .tex(tBones=self.btex, tHi=a.hi, tLo=a.lo, tFace=a.face, tHair=a.hair, tDepth=self.depth)
+        )
         for on in (False, True):
             self.holof.color_mask = (on,) * 4
             self.holof.use()

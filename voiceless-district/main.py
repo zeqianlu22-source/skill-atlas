@@ -127,7 +127,6 @@ def main():
     audio = None
     if not A.no_audio:
         try:
-            pygame.mixer.init()
             from engine.audio.audio import Audio, PgMix
             from game.app import city_sounds
 

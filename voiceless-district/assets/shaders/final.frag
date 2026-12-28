@@ -6,6 +6,7 @@ uniform vec4 uExp;
 uniform vec4 uFx;
 uniform vec4 uFade;
 uniform vec4 uGrade;
+uniform vec3 uWB;
 vec3 src(vec2 p) {
     return texture(tHdr, p).rgb;
 }
@@ -29,7 +30,7 @@ void main() {
     h = a / max(1. - luma(a), .02);
     vec3 bl = texture(tBloom, q).rgb;
     h = h * (1. - uFx.y * .35) + bl * uFx.y;
-    h *= uExp.x * mix(1., 1. - dot(c, c) * 1.25, uFx.z);
+    h *= uWB * uExp.x * mix(1., 1. - dot(c, c) * 1.25, uFx.z);
     vec3 t = aces(h * .92);
     float l = luma(t);
     t = mix(vec3(l), t, uGrade.x);

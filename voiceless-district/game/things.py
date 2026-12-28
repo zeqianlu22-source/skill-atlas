@@ -183,9 +183,9 @@ SETTINGS = dict(
     master=0.9,
     music=0.7,
     sfx=0.9,
-    voice=1.0,
     ambient=0.85,
     subsize=1.0,
+    subspeed=1.0,
     autoplay=False,
     fps=False,
 )

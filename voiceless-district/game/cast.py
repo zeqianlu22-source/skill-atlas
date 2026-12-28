@@ -1,10 +1,10 @@
-"""36 名角色的身份档案、日程、步态与嗓音参数。
-plan 项：(活动点[:序号], 活动动作, 停留秒数范围)；voice：(声线变体, 音高, 语速, 音色滤波)"""
+"""36 名角色的身份档案、日程、步态与说话节奏。
+plan 项：(活动点[:序号], 活动动作, 停留秒数范围)；pace：字幕与口型的语速，1 为常速；gait：真人走法"""
 
 P = lambda *a: list(a)
 
 
-def c(name, job, tag, bio, look, col, speed, plan, carry="idle", voice=("m3", 45, 165, 1.0), barks=(), **k):
+def c(name, job, tag, bio, look, col, speed, plan, carry="idle", pace=1.03, gait="even", barks=(), **k):
     return dict(
         name=name,
         job=job,
@@ -15,7 +15,8 @@ def c(name, job, tag, bio, look, col, speed, plan, carry="idle", voice=("m3", 45
         speed=speed,
         plan=plan,
         carry=carry,
-        voice=voice,
+        pace=pace,
+        gait=gait,
         barks=list(barks),
         **k
     )
@@ -33,7 +34,8 @@ CAST = dict(
         P(("noodle_cook", "cook", (40, 80))),
         stoop=0.10,
         tempo=1.08,
-        voice=("f4", 38, 150, 0.92),
+        pace=0.94,
+        gait="tired",
         barks=("面要趁热。", "雨天多放姜。", "站着干嘛，坐。"),
     ),
     shen_mo=c(
@@ -45,7 +47,8 @@ CAST = dict(
         "#c2475a",
         1.05,
         P(("noodle_wash", "wash", (50, 90)), ("smoke:2", "idle_shift", (14, 26)), ("lookout", "look_up", (16, 28))),
-        voice=("f2", 52, 140, 1.0),
+        pace=0.88,
+        gait="careful",
         barks=("（她看了你一眼，低头继续擦碗。）", "（水声。）"),
     ),
     laok=c(
@@ -57,7 +60,8 @@ CAST = dict(
         "#18e0ff",
         1.1,
         P(("clinic_doc", "terminal", (35, 60)), ("clinic_out", "smoke", (22, 34)), ("stall5_buy", "drink", (14, 22))),
-        voice=("m4", 34, 160, 0.95),
+        pace=1.00,
+        gait="easy",
         barks=("手别抖，抖的收双倍。", "下一位。", "义体保修三个月，人不保。"),
     ),
     nana=c(
@@ -69,7 +73,8 @@ CAST = dict(
         "#ff28c8",
         1.2,
         P(("bar_tender", "shake", (60, 100))),
-        voice=("f3", 58, 175, 1.05),
+        pace=1.09,
+        gait="stroll",
         barks=("喝点什么？", "第一杯算我的，第二杯算你的命。"),
     ),
     lu=c(
@@ -87,7 +92,8 @@ CAST = dict(
             ("ad:3", "idle_shift", (10, 18)),
         ),
         width=1.1,
-        voice=("m1", 36, 165, 0.9),
+        pace=1.03,
+        gait="stride",
         barks=("声纹面具请正确佩戴。", "雨大，别在路口停。", "登记码。……算了，走吧。"),
     ),
     zero=c(
@@ -105,7 +111,8 @@ CAST = dict(
             ("vending:5", "drink", (10, 16)),
         ),
         swing=1.2,
-        voice=("m7", 62, 195, 1.1),
+        pace=1.22,
+        gait="brisk",
         barks=("别挡我信号。", "这防火墙是谁写的，实习生吗。"),
     ),
     baiya=c(
@@ -117,7 +124,8 @@ CAST = dict(
         "#ff2438",
         1.05,
         P(("bar_table2a", "drink", (40, 70)), ("smoke:4", "lean", (24, 40)), ("bar_table1b", "drink", (30, 50))),
-        voice=("m5", 28, 145, 0.85),
+        pace=0.91,
+        gait="slow",
         barks=("你欠我一个问题。", "声音小点。这条街有耳朵。"),
     ),
     mia=c(
@@ -135,7 +143,8 @@ CAST = dict(
             ("window:1", "text", (12, 20)),
         ),
         carry="umbrella",
-        voice=("f1", 60, 180, 1.1),
+        pace=1.12,
+        gait="proud",
         barks=("弥音，让每个声音都有归属。", "这段不能上镜。"),
     ),
     gu=c(
@@ -154,7 +163,8 @@ CAST = dict(
         ),
         carry="umbrella",
         stoop=0.14,
-        voice=("m8", 40, 140, 0.9),
+        pace=0.88,
+        gait="slow",
         barks=("这场雨是降 B 调。", "嘘。听。"),
     ),
     tieshan=c(
@@ -168,7 +178,8 @@ CAST = dict(
         P(("guard_bar", "arms_crossed", (45, 80)), ("stall14_buy", "drink", (12, 20))),
         width=1.35,
         swing=0.8,
-        voice=("m2", 14, 150, 0.78),
+        pace=0.94,
+        gait="heavy",
         barks=("今晚满座。……开玩笑的，进。", "别碰门。"),
     ),
     ryo=c(
@@ -180,7 +191,8 @@ CAST = dict(
         "#ff28c8",
         1.3,
         P(("plaza_dance", "dance", (45, 70)), ("vending:10", "drink", (12, 20)), ("talk_b", "talk", (28, 44))),
-        voice=("f5", 72, 185, 1.15),
+        pace=1.16,
+        gait="swing",
         barks=("五、六、七、八！", "雨天地滑，正好练重心。"),
     ),
     xiaoman=c(
@@ -200,7 +212,8 @@ CAST = dict(
             ("bar_table0b", "text", (7, 12)),
         ),
         carry="parcel",
-        voice=("f2", 70, 205, 1.12),
+        pace=1.28,
+        gait="brisk",
         barks=("让一让让一让！", "还有四分钟！", "超时扣八块！"),
     ),
     du=c(
@@ -220,7 +233,8 @@ CAST = dict(
         carry="paperlamp",
         stoop=0.26,
         tempo=1.12,
-        voice=("f4", 28, 130, 0.85),
+        pace=0.81,
+        gait="drag",
         barks=("灯给你，路给我。", "慢点走，地下有人睡觉。"),
     ),
     owen=c(
@@ -232,7 +246,9 @@ CAST = dict(
         "#ffb030",
         1.0,
         P(("bar_stage", "sax", (60, 100)), ("smoke:4", "smoke", (20, 30))),
-        voice=("m6", 32, 150, 0.88),
+        pace=0.94,
+        shade=0.25,
+        gait="easy",
         barks=("安可在下半夜。",),
     ),
     hanzheng=c(
@@ -244,7 +260,8 @@ CAST = dict(
         "#ff7a18",
         1.25,
         P(("av_side", "call", (28, 46)), ("stall13_buy", "drink", (14, 22)), ("talk_b2", "talk", (28, 44))),
-        voice=("m3", 40, 170, 0.95),
+        pace=1.06,
+        gait="stride",
         barks=("去塔顶？加钱。", "风切变，今晚不飞。"),
     ),
     surui=c(
@@ -261,7 +278,8 @@ CAST = dict(
             ("phone:3", "call", (20, 32)),
             ("terminal:1", "terminal", (18, 28)),
         ),
-        voice=("f3", 50, 185, 1.02),
+        pace=1.16,
+        gait="swing",
         barks=("能占用你三十秒吗？", "别看镜头，看我。"),
     ),
     victor=c(
@@ -273,7 +291,8 @@ CAST = dict(
         "#c8a050",
         0.95,
         P(("pawn_owner", "tablet", (50, 90))),
-        voice=("m5", 44, 155, 0.9),
+        pace=0.97,
+        gait="heavy",
         barks=("看看不收钱，看久了收。", "死当活当，都是当。"),
     ),
     sua=c(
@@ -285,7 +304,8 @@ CAST = dict(
         "#8a4bff",
         1.15,
         P(("tattoo_work", "tattoo", (40, 64)), ("smoke:5", "smoke", (20, 32)), ("stall6_buy", "drink", (12, 18))),
-        voice=("f5", 46, 170, 0.98),
+        pace=1.06,
+        gait="stroll",
         barks=("疼就说，说了也不停。", "图案自带，故事另收。"),
     ),
     toby=c(
@@ -302,7 +322,8 @@ CAST = dict(
             ("vending:9", "repair", (22, 36)),
             ("vending:0", "repair", (20, 34)),
         ),
-        voice=("m7", 50, 165, 1.02),
+        pace=1.03,
+        gait="easy",
         barks=("她今天心情不好，别踢。", "多吐一罐，算工钱。"),
     ),
     fangyuan=c(
@@ -314,7 +335,8 @@ CAST = dict(
         "#38ff9a",
         1.1,
         P(("mart_clerk", "tablet", (60, 100))),
-        voice=("f1", 54, 165, 1.03),
+        pace=1.03,
+        gait="even",
         barks=("欢迎光临，雨伞在左手边。", "加热要三十秒。"),
     ),
     helan=c(
@@ -332,7 +354,8 @@ CAST = dict(
             ("smoke:3", "lean", (18, 30)),
         ),
         width=1.08,
-        voice=("f4", 34, 160, 0.88),
+        pace=1.00,
+        gait="stride",
         barks=("离我三步远。谢谢。",),
     ),
     chengyinuo=c(
@@ -349,7 +372,8 @@ CAST = dict(
             ("bench:20", "call", (18, 28)),
             ("mart_shelf", "text", (12, 20)),
         ),
-        voice=("f2", 56, 180, 1.05),
+        pace=1.12,
+        gait="brisk",
         barks=("有人受伤吗？", "多喝热水，真的有用。"),
     ),
     matilda=c(
@@ -361,7 +385,8 @@ CAST = dict(
         "#8a4bff",
         0.9,
         P(("fortune_seat", "cards", (60, 100))),
-        voice=("f5", 32, 140, 0.9),
+        pace=0.88,
+        gait="proud",
         barks=("坐。你迟到了七年。", "牌面朝下的那张，是你自己。"),
     ),
     zhouye=c(
@@ -378,7 +403,8 @@ CAST = dict(
             ("smoke:3", "smoke", (18, 28)),
             ("stall0_buy", "drink", (12, 18)),
         ),
-        voice=("m1", 48, 180, 1.0),
+        pace=1.12,
+        gait="swing",
         barks=("听这怠速，像不像猫。", "刹车比引擎贵，记住。"),
     ),
     cui=c(
@@ -396,7 +422,8 @@ CAST = dict(
             ("beg", "write", (16, 26)),
         ),
         carry="umbrella",
-        voice=("m8", 52, 160, 0.97),
+        pace=1.00,
+        gait="tight",
         barks=("你刚才那个尾音，能再说一遍吗？",),
     ),
     huige=c(
@@ -408,7 +435,8 @@ CAST = dict(
         "#8f98a3",
         1.35,
         P(("tunnel_a", "smoke", (30, 50)), ("smoke:1", "lean", (20, 32)), ("stall11_buy", "text", (12, 20))),
-        voice=("m4", 42, 175, 0.9),
+        pace=1.09,
+        gait="even",
         barks=("要磁带吗，没登记的。", "你没见过我。"),
     ),
     eli=c(
@@ -420,7 +448,8 @@ CAST = dict(
         "#dff4ff",
         0.95,
         P(("preach", "preach", (45, 70)), ("bench:14", "idle", (22, 36))),
-        voice=("m6", 46, 135, 1.0),
+        pace=0.84,
+        gait="careful",
         barks=("沉默是最后的干净。",),
     ),
     liangjing=c(
@@ -432,7 +461,8 @@ CAST = dict(
         "#fcec0c",
         1.15,
         P(("handsign", "sign", (40, 64)), ("bench:20", "tablet", (22, 36)), ("window:2", "text", (14, 22))),
-        voice=("f1", 48, 150, 1.0),
+        pace=0.94,
+        gait="stroll",
         barks=("（她用手语说：晚上好。）", "（她指指你的脚下：小心积水。）"),
     ),
     zhao=c(
@@ -447,7 +477,8 @@ CAST = dict(
         carry="cane",
         stoop=0.2,
         tempo=1.1,
-        voice=("m8", 30, 135, 0.86),
+        pace=0.84,
+        gait="tired",
         barks=("末班车晚点了七年。", "扶好，车要开了。"),
     ),
     abu=c(
@@ -459,7 +490,8 @@ CAST = dict(
         "#ff7a18",
         1.05,
         P(("stall1_keep", "grill", (60, 100))),
-        voice=("m2", 48, 175, 0.96),
+        pace=1.09,
+        gait="easy",
         barks=("三串起卖，五串送笑话！", "辣的不要命，不辣的要钱。"),
     ),
     reina=c(
@@ -477,7 +509,8 @@ CAST = dict(
             ("lookout", "tablet", (16, 26)),
             ("terminal:3", "terminal", (18, 28)),
         ),
-        voice=("f3", 36, 170, 0.9),
+        pace=1.06,
+        gait="brisk",
         barks=("见过这张脸吗？没有？那你走吧。",),
     ),
     songci=c(
@@ -495,7 +528,8 @@ CAST = dict(
             ("ad:3", "text", (12, 20)),
         ),
         carry="umbrella",
-        voice=("m3", 56, 170, 1.05),
+        pace=1.06,
+        gait="even",
         barks=("这句太长了，删到七个字。",),
     ),
     qi=c(
@@ -512,7 +546,8 @@ CAST = dict(
             ("clean:1", "idle", (16, 26)),
             ("clean:2", "idle", (16, 26)),
         ),
-        voice=("f1", 64, 160, 1.2),
+        pace=1.00,
+        gait="still",
         barks=("您好，前方积水 3 厘米。", "今日降雨概率：百分之一百。"),
     ),
     wuyue=c(
@@ -530,7 +565,8 @@ CAST = dict(
             ("clean:3", "sweep", (24, 38)),
         ),
         carry="idle",
-        voice=("m2", 38, 155, 0.9),
+        pace=0.97,
+        gait="drag",
         barks=("抬下脚，谢谢。", "雨也是垃圾，扫不完。"),
     ),
     wendy=c(
@@ -547,7 +583,8 @@ CAST = dict(
             ("bench:6", "idle", (18, 30)),
             ("ad:1", "hold_flyer", (20, 32)),
         ),
-        voice=("f2", 44, 155, 0.97),
+        pace=0.97,
+        gait="tight",
         barks=("请看一眼。她左耳有一颗痣。",),
     ),
     ting=c(
@@ -559,7 +596,8 @@ CAST = dict(
         "#18e0ff",
         1.0,
         P(("holo_view:0", "idle", (99, 100))),
-        voice=("f2", 52, 140, 1.25),
+        pace=0.88,
+        gait="stroll",
         barks=("你来了。",),
     ),
 )

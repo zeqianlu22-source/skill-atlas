@@ -5,7 +5,7 @@ in vec2 T;
 flat in int M;
 in vec3 L;
 layout(location = 0) out vec4 o0;
-uniform sampler2DArray tHi, tLo;
+#include "chartex.glsl"
 uniform vec4 uCMat[128];
 uniform vec4 uHolo;
 uniform sampler2D tDepth;
@@ -15,8 +15,8 @@ void main() {
     if (gl_FragCoord.z > sd + 1e-6)
         discard;
     vec4 a = uCMat[M * 4], b = uCMat[M * 4 + 1];
-    vec4 x = b.z >= 1000. ? texture(tLo, vec3(T, b.z - 1000.)) : texture(tHi, vec3(T, max(b.z, 0.)));
-    if (a.w > 1.5 && x.a < .4)
+    vec4 x = charTex(T, max(b.z, 0.));
+    if (abs(a.w - 1.) > .5 && a.w > .5 && x.a < .4)
         discard;
     vec3 n = normalize(N), V = normalize(uEye.xyz - P);
     float f = pow(1. - abs(dot(n, V)), 1.6);

@@ -14,6 +14,8 @@ from game.story import SHARDS, ENDINGS, CLUES
 from game.cast import CAST
 from tools.build_portraits import stand
 from engine.gfx.assets import shrink
+from engine.audio.theme import sung
+from game.talk import timing
 
 
 def boot(tmp, size=(640, 360), q="低", audio=None):
@@ -183,7 +185,7 @@ def test_endings(tmp_path):
 
 
 def test_audio(tmp_path):
-    """离线混音：无爆音、随环境变化、左右声像正确、语音包络驱动口型"""
+    """离线混音：无爆音、随环境变化、左右声像正确；配乐各层随地点、奔跑与对话进出，歌词与旋律同步"""
     from engine.audio.audio import Audio, SoftMix
 
     m = SoftMix()
@@ -192,17 +194,20 @@ def test_audio(tmp_path):
     g.new_game()
     g.intro = None
 
-    def sec(n):
+    def sec(n, **k):
         m.out.clear()
         for _ in range(int(n * 30)):
-            g.step(1 / 30, Inp())
+            g.step(1 / 30, Inp(**k))
             _ % 30 or g.draw(f)
             m.tick(1 / 30)
         return np.concatenate(m.out)
 
     rms = lambda x: float(np.sqrt((x**2).mean()))
-    a = sec(4)
+    lv = lambda k: float(au.score.st[k].g.max()) if k in au.score.st else 0.0
+    g.player.p[:] = (1.0, 0.0, 50.0)
+    a = sec(6)
     assert np.isfinite(a).all() and np.abs(a).max() <= 1.0 and rms(a) > 0.01
+    assert lv("beat") > 0.1 and lv("ave") > 0.1 and lv("warm") < 0.02
     e = g.cam.eye
     r = au.right
     x, y = au.pan(e + r * 4)[0], au.pan(e + r * 4)[1]
@@ -210,24 +215,77 @@ def test_audio(tmp_path):
     x, y = au.pan(e - r * 4)
     assert x > y * 2
     assert sum(au.pan(e + r * 20)) < sum(au.pan(e + r * 3))
+    sec(4, fz=1.0, run=True)
+    assert lv("run") > 0.1
+    au.shard(3)
+    q = []
+    for _ in range(8):
+        sec(1)
+        s = au.singing()
+        q.append(sung(SHARDS[3][1], *s) if s else -1)
+    assert q[0] < 3 and max(q) == len(SHARDS[3][1]) and q[:7] == sorted(q[:7])
+    n = begin(g, "du")
+    g.talk.tone = "sad"
+    sec(5)
+    assert lv("sad") > 0.15 and lv("beat") == 0 and lv("run") == 0
+    g.talk.abort()
+    run(g, 40)
     g.player.p[:] = (2.0, -3.6, 40.0)
     g.player.eye_y = -1.94
-    b = sec(4)
+    sec(6)
     assert au.cur["tunnel"][0] > 0.02 and au.cur["rain_open"][0] < 0.05  # 地下通道：雨声退去、滴水回响出现
-    if au.vi:
-        n = begin(g, "lin_apo")
-        run(g, 60)
-        L = []
-        for _ in range(60):
-            g.step(1 / 30, Inp())
-            v = g.talk.voice
-            L.append(v.level() if v else 0.0)
-            m.tick(1 / 30)
-        assert max(L) > 0.3
+    assert lv("under") > 0.2 and lv("ave") < 0.05
     au.close()
+
+
+def test_score_sync():
+    """配乐分轨：长度都能整除循环、接缝无跳变、分块大小不影响结果，也没有任何人声文件"""
+    from engine.audio.audio import DIR, Audio, SoftMix
+    from engine.audio.score import LOOP, Score
+
+    pcm = Audio(SoftMix())._pcm
+    names = ("bed", "beat", "bass", "arp", "warm", "ave", "under", "run", "bar", "barlo", "sad", "tense", "hope", "title")
+    for k in names:
+        x = pcm("mus_" + k).astype(float)
+        assert LOOP % len(x) == 0, (k, len(x))
+        assert np.abs(x[0] - x[-1]).max() < 1.5 * np.abs(np.diff(x[:44100], axis=0)).max() + 50, k
+    out = []
+    for n in (4096, 1024):
+        s = Score(pcm)
+        s.want = dict(beat=(0.5, 0.5), bass=(0.5, 0.5), theme1=(0.4, 0.4))
+        s.pos = LOOP - 8192
+        out.append(np.concatenate([s.render(n) for _ in range(24576 // n)]))
+        assert s.pos == LOOP + 16384
+    a, b = out
+    assert np.corrcoef(a[12000:, 0], b[12000:, 0])[0, 1] > 0.99
+    assert not os.path.exists(os.path.join(DIR, "voice"))
+
+
+def test_subtitles(tmp_path):
+    """对白字幕：逐字出现、标点停顿、全句显示完才算结束，口型随字开合"""
+    ctx, f, g = boot(tmp_path)
+    g.new_game()
+    g.intro = None
+    begin(g, "lin_apo")
+    run(g, 40)
+    T = g.talk
+    while T.phase == "line" and T.line.who != "lin_apo":
+        run(g, 1, keys=["space"])
+        run(g, 1)
+    assert T.phase == "line"
+    n, mouth = [], []
+    for _ in range(400):
+        run(g, 1)
+        n.append(int(T.reveal))
+        mouth.append(T.a.mouth)
+        if n[-1] >= len(T.line.text):
+            break
+    assert n == sorted(n) and n[-1] >= len(T.line.text) and max(np.diff(n)) <= 2
+    assert max(mouth) > 0.3
+    assert timing("你好，走吧。")[-1] > timing("你好走吧")[-1] + 0.4
 
 
 def test_half_textures_keep_colour():
     """低画质把贴图减半时，alpha 遮罩为 0 的像素不能丢颜色"""
     im = Image.merge("RGBA", [Image.new("L", (64, 64), v) for v in (200, 120, 40, 0)])
-    assert shrink(im, 32).getpixel((9, 9)) == (200, 120, 40, 0)
+    assert shrink(im, (32, 32)).getpixel((9, 9)) == (200, 120, 40, 0)

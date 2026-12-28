@@ -91,7 +91,7 @@ if __name__ == "__main__":
         T.a.talk = 0.0
         T.a.mood = "calm"
         T.a.g = None
-        g.key_gain = lambda G=type(g).key_gain: 1.3 * G(g)
+        g.meter = lambda h, G=type(g).meter: (lambda k, e, w: (1.3 * k, e, w))(*G(g, h))
         T.shot = T.goal = ok
         T.sk = 1.0
         T.phase = "line"

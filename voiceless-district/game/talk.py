@@ -1,9 +1,25 @@
-"""对话导演：靠近→让 NPC 停步转身→镜头平滑推进→对白/手势/口型→选项→分支→平滑交还第一人称"""
+"""对话导演：靠近→让 NPC 停步转身→镜头平滑推进→字幕对白/手势/口型→选项→分支→平滑交还第一人称"""
 
 import math
 import numpy as np
 from engine.anim.actions import DUR, ACT, GEST, ZH
 from engine.core.mathx import norm
+
+PAUSE = {"，": 2.4, "、": 1.8, "；": 3.0, "：": 2.4, "。": 3.8, "！": 3.8, "？": 3.8, "…": 2.4, "—": 1.8}
+
+TONE = dict(smile="hope", laugh="hope", sing="hope", sad="sad", closed="sad", stern="tense", frown="tense")
+
+
+def timing(text, pace=1.0):
+    """字幕逐字出现的时刻（秒），末项为整句时长；标点处停顿"""
+    return np.r_[0.0, np.cumsum([PAUSE.get(c, 1.0) for c in text])] * 0.118 / pace
+
+
+def viseme(c):
+    """一个字的口型：(张口幅度, 展唇程度)，由字形决定，同一个字每次相同"""
+    k = ord(c) * 2654435761 % 4096 / 4096
+    return (0.0, 0.5) if c in PAUSE or c in " “”《》·" else (0.42 + 0.58 * k, k * 7.3 % 1)
+
 
 WIDE = {
     "bow",
@@ -73,12 +89,12 @@ class Talk:
         self.sk = 1.0
         self.side = 1
         self.beat = 0
-        self.voice = None
         self.auto = 0.0
         self.gname = ""
         self.gt = 0.0
         self.over = False
-        self.dur = 1.0
+        self.tm = timing("")
+        self.tone = None  # 配乐的情绪层，随台词情绪改变，平静的台词沿用上一种
         self.hist = []
         self.end_after = None
         self.hold = 0.0
@@ -106,7 +122,6 @@ class Talk:
         self._advance()
 
     def _advance(self):
-        self.stop_voice()
         if self.k < len(self.lines):
             self._say(self.lines[self.k])
             self.k += 1
@@ -135,6 +150,7 @@ class Talk:
         a = self.a
         if l.who == self.id:
             a.mood = None if l.mood == "calm" else l.mood
+            self.tone = TONE.get(l.mood, self.tone)
             self.gname = ""
             if l.gest in GEST:
                 a.gesture(l.gest)
@@ -152,23 +168,15 @@ class Talk:
                 }.get(l.gest, ""), 3.0
             if l.gest not in ACT and a.act in ("sign", "dance", "preach", "cards", "write", "grill"):
                 a.set("idle")
-            silent = l.text.startswith("（")
-            self.voice = None if silent else g.audio.voice(self.id, l.text, lambda: g.crowd.rig.head(self.n.i))
-            self.dur = self.voice.dur if self.voice else max(1.2, len(l.text) * 0.15)
             self._cut("wide" if l.gest in WIDE else "line")
         else:
-            self.dur = max(1.4, len(l.text) * 0.14)
             a.mood = a.mood if l.who == "*" else None
             self.gname = ""
             self._cut("*" if l.who == "*" else "me")
+        self.tm = timing(l.text, g.set["subspeed"] * (self.n.d["pace"] if l.who == self.id else 1.0))
         self.hist.append((l.who, l.text))
         self.st.d["log"].append([self.id, l.who, l.text])
         del self.st.d["log"][:-600]
-
-    def stop_voice(self):
-        if self.voice:
-            self.voice.stop(0.08)
-            self.voice = None
 
     def choose(self, i):
         if self.phase != "choice" or not 0 <= i < len(self.opts) or self.pt < 0.15:
@@ -186,7 +194,6 @@ class Talk:
         self.phase = "exit"
         self.pt = 0.0
         self.line = None
-        self.stop_voice()
         self.src = self.shot
         self.a.g = None if self.a.gt < 0.3 else self.a.g
         self.a.mood = None
@@ -261,10 +268,10 @@ class Talk:
         if kind == "line":
             self.side = -self.side if self.beat % 2 else self.side
         spec = dict(
-            line=(0.40, 1.18 + 0.16 * (self.beat % 3), 31, 0.02),
+            line=(0.40, 1.02 + 0.13 * (self.beat % 3), 29, 0.0),
             wide=(0.34, 2.35, 38, -0.22),
-            choice=(0.42, 1.75, 35, -0.08),
-            me=(0.50, 1.9, 36, -0.10),
+            choice=(0.42, 1.55, 34, -0.06),
+            me=(0.50, 1.6, 34, -0.07),
             **{"*": (0.30, 1.35, 30, 0.0)}
         )[kind]
         an, dist, fov, dy = spec
@@ -319,10 +326,9 @@ class Talk:
                 self._goto(self.next)
         elif self.phase == "line":
             n = len(self.line.text)
-            self.reveal = min(n, self.reveal + dt * n / max(0.4, self.dur * 0.92))
-            done = self.reveal >= n and (self.voice is None or self.voice.done())
-            self.auto += dt if done else 0.0
-            if g.set["autoplay"] and self.auto > 1.1:
+            self.reveal = max(self.reveal, float(np.interp(self.pt, self.tm, np.arange(n + 1))))
+            self.auto += dt if self.reveal >= n else 0.0
+            if g.set["autoplay"] and self.auto > 1.0 + 0.05 * n:
                 self._advance()
         elif self.phase == "exit":
             self.mix = 1 - ease(self.pt / 0.95)
@@ -331,15 +337,14 @@ class Talk:
                 self.over = True
                 a.talk = 0.0
                 a.mouth = 0.0
-        # 口型：语音包络优先；无语音时按字形节奏
+        # 口型：跟着字幕逐字开合，标点处闭口；括号里的动作描写不张口
         sp = self.phase == "line" and self.line and self.line.who == self.id
         tg = 0.0
         if sp and not self.line.text.startswith("（"):
-            if self.voice:
-                tg = self.voice.level()
-            elif self.reveal < len(self.line.text):
-                c = self.line.text[min(int(self.reveal), len(self.line.text) - 1)]
-                tg = 0.0 if c in "，。！？…—：" else 0.45 + 0.5 * abs(math.sin(self.t * 13))
+            if self.reveal < len(self.line.text):
+                m, w = viseme(self.line.text[int(self.reveal)])
+                tg = m * (0.35 + 0.65 * math.sin(self.reveal % 1 * math.pi) ** 0.7)
+                a.mouth_w += (w - a.mouth_w) * (1 - math.exp(-dt * 16))
         if self.phase != "exit":
             a.talk += ((1.0 if sp else 0.0) - a.talk) * (1 - math.exp(-dt * 9))
             a.mouth += (tg - a.mouth) * (1 - math.exp(-dt * 30))

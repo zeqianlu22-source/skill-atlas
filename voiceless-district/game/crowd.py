@@ -66,6 +66,7 @@ class Crowd:
             q = dict(q, id=k, key=f"{q['name']}:{m}")
             self.spots[q["key"]] = q
             self.spots.setdefault(q["name"], q)
+        self.rig.set_gait([n.d["gait"] for n in self.n], [n.i % 2 == 1 for n in self.n])
         self.rig.width[:] = [n.d.get("width", 1.0) for n in self.n]
         self.rig.tempo[:] = [n.d.get("tempo", 1.0) for n in self.n]
         self.rig.stoop[:] = [n.d.get("stoop", 0.0) for n in self.n]

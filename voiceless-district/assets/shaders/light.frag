@@ -55,6 +55,18 @@ float D_G(float a2, float nh) {
 float V_G(float a2, float nv, float nl) {
     return .5 / (nl * sqrt(nv * nv * (1. - a2) + a2) + nv * sqrt(nl * nl * (1. - a2) + a2) + 1e-4);
 }
+// 头发：沿发丝走向的双层高光（表面反射偏白，穿过发丝的一层带发色）+ 逆光透射
+vec3 hairSpec(vec3 T, vec3 N, vec3 V, vec3 l, float rough, vec3 alb) {
+    vec3 h = normalize(V + l);
+    float st = clamp((rough - .30) / .34, 0., 1.);  // 单根发丝明暗
+    float sh = (st - .53) * .30;
+    float a = dot(normalize(T + N * (sh + .06)), h), b = dot(normalize(T + N * (sh - .14)), h);
+    float s1 = pow(max(1. - a * a, 0.), 60.), s2 = pow(max(1. - b * b, 0.), 11.);
+    float w = smoothstep(-.15, .45, dot(N, l));
+    vec3 c = sqrt(max(alb, vec3(1e-4)));
+    float back = pow(clamp(dot(-V, l) * .5 + .5, 0., 1.), 6.) * pow(1. - abs(dot(N, V)), 1.5);
+    return w * (vec3(.055) * s1 + c * .15 * s2) * (.12 + 1.8 * st * st) + alb * back * .8;
+}
 vec3 envBRDF(vec3 f0, float r, float nv) {
     vec4 c0 = vec4(-1., -.0275, -.572, .022), c1 = vec4(1., .0425, 1.04, -.04);
     vec4 t = r * c0 + c1;
@@ -119,7 +131,13 @@ void main() {
     vec3 N = octDec(g1.xy);
     float rough = max(g1.z, .03), metal = g1.w;
     float wet = g2.a;
-    bool skin = fl > .2 && fl < .35, hair = fl > .42 && fl < .58, cloth = fl > .62 && fl < .78, coat = fl > .85;
+    bool teeth = fl > .08 && fl < .16, skin = fl > .2 && fl < .35, hair = fl > .42 && fl < .58, cloth = fl > .62 && fl < .78, coat = fl > .85;
+    vec3 HT = vec3(0.);
+    if (hair) {
+        vec3 e = abs(N.y) < .9 ? vec3(0, 1, 0) : vec3(1, 0, 0), e1 = normalize(cross(e, N));
+        HT = e1 * cos(metal * PI) + cross(N, e1) * sin(metal * PI);
+        metal = 0.;
+    }
     vec3 f0 = mix(vec3(skin ? .028 : .04), alb, metal);
     vec3 df = alb * (1. - metal);
     float nv = max(abs(dot(N, V)), .03);
@@ -169,7 +187,7 @@ void main() {
             continue;
         float ndl = dot(N, l);
         float nl = max(ndl, 0.);
-        float w = skin    ? clamp((ndl + .28) / 1.28, 0., 1.)
+        float w = skin    ? clamp((ndl + .42) / 1.42, 0., 1.)
                   : hair  ? clamp((ndl + .45) / 1.45, 0., 1.)
                   : cloth ? clamp((ndl + .12) / 1.12, 0., 1.)
                           : nl;
@@ -183,12 +201,14 @@ void main() {
         vec3 c = l1.rgb * at;
         dif += c * w / PI;
         if (skin)
-            sss += c * vec3(.55, .12, .05) * (smoothstep(-.32, .10, ndl) - smoothstep(.02, .42, ndl)) / PI * .55;
+            sss += c * vec3(.55, .14, .07) * (smoothstep(-.45, .10, ndl) - smoothstep(.0, .60, ndl)) / PI * .26;
         float sr = l3.z;
         float a2l = min(a2 + sr * sr / (4. * r2 + .1), 1.);
         vec3 H = normalize(V + l);
         float nh = max(dot(N, H), 0.), vh = max(dot(V, H), 0.);
-        if (nl > 0.)
+        if (hair)
+            spec += min(mix(vec3(luma(c)), c, .6) * hairSpec(HT, N, V, l, rough, alb), vec3(6.));
+        else if (nl > 0.)
             spec += min(c * nl * D_G(a2l, nh) * V_G(a2l, nv, nl) * F_S(f0, vh) * (a2 / a2l > .5 ? 1. : sqrt(a2 / a2l) * 1.4),
                         vec3(12.));
         if (coat && nl > 0.)
@@ -199,17 +219,24 @@ void main() {
         vec3 v = uKey.xyz - P;
         float r2 = dot(v, v);
         vec3 l = v / sqrt(r2);
-        float w = clamp((dot(N, l) + .25) / 1.25, 0., 1.);
+        float w = clamp((dot(N, l) + .45) / 1.45, 0., 1.);
         float at = clamp(1. - r2 / (uKey.w * uKey.w), 0., 1.);
         dif += uKeyCol.rgb * w * at * at / PI;
         vec3 H = normalize(V + l);
-        if (dot(N, l) > 0.)
+        if (hair)
+            spec += uKeyCol.rgb * at * at * hairSpec(HT, N, V, l, rough, alb);
+        else if (dot(N, l) > 0.)
             spec += uKeyCol.rgb * at * at * dot(N, l) * D_G(max(a2, .03), max(dot(N, H), 0.)) * V_G(a2, nv, dot(N, l)) *
                     F_S(f0, max(dot(V, H), 0.));
+        // 侧后方冷色轮廓光：把头发和肩线从背景里分离出来
+        vec3 lr = normalize(vec3(0., .55, 0.) - V * .55 - normalize(cross(vec3(0., 1., 0.), V)) * .8);
+        float rm = at * at * max(dot(N, lr) + .15, 0.) * ao.x;
+        spec += uKeyCol.rgb * vec3(.55, .85, 1.35) * rm *
+                (hair ? hairSpec(HT, N, V, lr, rough, alb) * 3. + sqrt(alb) * .10 * pow(1. - nv, 2.) : vec3(.14 * pow(1. - nv, 3.)));
     }
     // 镜面间接光
     vec3 R = reflect(-V, N);
-    vec3 eb = envBRDF(f0, rough, nv);
+    vec3 eb = envBRDF(f0, hair ? .75 : rough, nv);
     float occ = clamp(pow(nv + ao.x, 1. + rough * 2.) - 1. + ao.x, 0., 1.);
     vec3 er = giSample(tFR, tFG, tFB, P, R, 1.2) * 1.0;
     vec3 pr = er;
@@ -241,20 +268,20 @@ void main() {
         spec += dif * pow(1. - nv, 3.) * .10;
     if (coat)
         spec += probeRefl(P, R, .04) * F_S(vec3(.04), nv) * uFog.w;
-    if (hair) {
-        vec3 T = normalize(cross(N, vec3(1, 0, .2)));
-        spec += gi * pow(1. - nv, 2.) * .25;
-    }
-    if (fl > .2)
-        dif = mix(dif, vec3(luma(dif)) * vec3(1.04, 1., .97), skin ? .30 : .15);  // 人物在单色霓虹下保留少量本色
-    if (skin) {
-        float q = luma(dif) * PI * uExpo;
-        if (q > .38) {
-            float n = .38 + (q - .38) / (1. + (q - .38) * 1.35);
+    if (hair)
+        spec += gi * pow(1. - nv, 2.) * .16 * sqrt(alb);
+    if (teeth)
+        ao.x = mix(ao.x, 1., .45);
+    if (fl > .08)
+        dif = mix(dif, vec3(luma(dif)) * vec3(1.04, 1., .97), teeth ? .6 : skin ? .42 : .15);  // 人物在单色霓虹下保留少量本色
+    if (skin || hair) {
+        float q = luma(dif) * PI * uExpo, k = skin ? .30 : .22;
+        if (q > k) {
+            float n = k + (q - k) / (1. + (q - k) * 2.);
             dif *= n / q;
             sss *= n / q;
         }
-    }  // 皮肤高光软膝，避免强光下面部过曝
+    }  // 软膝：强光下脸和浅色头发不过曝
     dif *= mix(1., ao.x, .92);
     vec3 multi = mix(vec3(ao.x), vec3(1.), alb * .5);
     L += df * (dif * PI * multi / max(ao.x, .2) * mix(ao.x, 1., .08) + sss * PI * (skin ? 1. : 0.)) + spec;

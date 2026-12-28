@@ -812,7 +812,7 @@ class Kit:
                     c = p + d * hh * q + lean * hh * 0.28 * q**2
                     ww = w * (1 - q**1.6) + 0.0006
                     V += [c - side * ww, c + side * ww]
-                    U += [[0.1 + 0.8 * rng.random() * 0 + (i % 7) / 9, 0.04 + 0.92 * q], [0.18 + (i % 7) / 9, 0.04 + 0.92 * q]]
+                    U += [[(i % 5 + 0.04) / 8, 0.03 + 0.95 * q], [(i % 5 + 0.96) / 8, 0.03 + 0.95 * q]]
                 for k in range(m - 1):
                     b = o + 2 * k
                     F += [[b, b + 1, b + 3], [b, b + 3, b + 2]]
@@ -848,8 +848,7 @@ class Kit:
                 cc = p + g * l * q + d * l * 0.25 * np.sin(q * np.pi) - np.array([0, 1, 0]) * l * 0.25 * q * q * (1 - spike)
                 ww = w * (1 - q**1.8) + 0.0005
                 V += [cc - side * ww, cc + side * ww]
-                u0 = rng.random() * 0.8
-                U += [[u0, 0.04 + q * 0.9], [u0 + 0.1, 0.04 + q * 0.9]]
+                U += [[(o % 5 + 0.04) / 8, 0.03 + q * 0.95], [(o % 5 + 0.96) / 8, 0.03 + q * 0.95]]
             for k in range(3):
                 b = o + 2 * k
                 F += [[b, b + 1, b + 3], [b, b + 3, b + 2]]

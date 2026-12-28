@@ -162,3 +162,43 @@ def test_joints_attached():
 
 if __name__ == "__main__":
     sys.exit(pytest.main([__file__, "-q", "-x"]))
+
+
+def test_knee_curve_human():
+    """走路时的膝角曲线接近真人：触地近乎伸直、承重微屈、支撑中段伸直、摆动期约 60–70 度"""
+    typical = [
+        5,
+        11,
+        17,
+        19,
+        18,
+        15,
+        12,
+        10,
+        9,
+        10,
+        14,
+        22,
+        34,
+        48,
+        59,
+        63,
+        58,
+        44,
+        25,
+        9,
+        5,
+    ]  # 成人自然步速的典型曲线（近似值），每 5% 周期
+    r, R = run(drive(*SC["walk"]), 5)
+    h, k, a = (R["P"][120:, :, BI[b]] for b in ("thighL", "calfL", "footL"))
+    u, w = h - k, a - k
+    c = (u * w).sum(-1) / np.linalg.norm(u, axis=-1) / np.linalg.norm(w, axis=-1)
+    A, sw = 180 - np.degrees(np.arccos(np.clip(c, -1, 1))), R["sw"][120:, :, 0]
+    C = []
+    for n in range(A.shape[1]):
+        td = [t for t in range(1, len(A)) if sw[t - 1, n] >= 0 > sw[t, n]]
+        for x, y in zip(td[:-1], td[1:]):
+            C.append(np.interp(np.linspace(x, y, 21), np.arange(len(A)), A[:, n]))
+    m = np.mean(C, 0)
+    assert np.corrcoef(m, typical)[0, 1] > 0.95, m.round()
+    assert m[4:9].mean() < 20 and 55 < m.max() < 75, m.round()

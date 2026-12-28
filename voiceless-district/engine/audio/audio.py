@@ -1,8 +1,10 @@
-"""空间音频：环境床、点声源、脚步、车辆、配乐、人物语音。
-Audio 只依赖一个很小的混音器接口（load/play/music），实时运行用 PgMix（SDL_mixer），离线录制与测试用 SoftMix（numpy 逐块混音，结果可写进视频）。"""
+"""空间音频：环境床、点声源、脚步、车辆，以及分层配乐的调度。
+Audio 只依赖一个很小的混音器接口（load/play/start），实时运行用 PgMix（SDL_mixer），离线录制与测试用 SoftMix（numpy 逐块混音，结果可写进视频）。"""
 
-import json, math, os, random, hashlib
+import math, os, random, threading
 import numpy as np
+from .score import Score
+from .theme import ENDS
 
 DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "assets", "audio")
 SR = 44100
@@ -35,16 +37,21 @@ class PgHandle:
 
 
 class PgMix:
-    """实时后端：SDL_mixer 声道 + 流式配乐"""
+    """实时后端：SDL_mixer 声道；配乐由后台线程分块送入保留声道"""
+
+    LAZY = True
+    BLOCK = 16384  # 必须是混音缓冲的整数倍，块与块之间才没有空隙
 
     def __init__(self):
         import pygame
 
         self.pg = pygame
         m = pygame.mixer
-        if not m.get_init():
-            m.init(SR, -16, 2, 1024)
+        m.quit()
+        m.init(SR, -16, 2, 1024, allowedchanges=0)
         m.set_num_channels(48)
+        m.set_reserved(1)
+        self.on = False
 
     def load(self, path):
         return self.pg.mixer.Sound(path)
@@ -61,18 +68,27 @@ class PgMix:
         c.set_volume(l, r)
         return PgHandle(c, snd)
 
-    def music(self, path, loop):
-        m = self.pg.mixer.music
-        m.stop()
-        if path:
-            m.load(path)
-            m.set_volume(0.0)
-            m.play(-1 if loop else 0)
+    def start(self, render):
+        """持续取用 render(采样数, 延迟) 产出的配乐"""
+        ch, lat = self.pg.mixer.Channel(0), self.BLOCK / SR
+        self.on = True
 
-    def music_vol(self, v):
-        self.pg.mixer.music.set_volume(v)
+        def run():
+            while self.on:
+                idle = not ch.get_busy()
+                if idle or ch.get_queue() is None:
+                    x = np.clip(render(self.BLOCK, 0.03 if idle else lat) * 32767, -32767, 32767).astype("i2")
+                    if self.on:
+                        (ch.play if idle else ch.queue)(self.pg.sndarray.make_sound(x))
+                self.pg.time.wait(20)
+
+        self.th = threading.Thread(target=run, daemon=True)
+        self.th.start()
 
     def close(self):
+        if self.on:
+            self.on = False
+            self.th.join(1.0)
         self.pg.mixer.quit()
 
 
@@ -102,6 +118,8 @@ class SoftHandle:
 class SoftMix:
     """离线后端：按帧时长混出 float32 立体声块"""
 
+    LAZY = False
+
     def __init__(self):
         import pygame
 
@@ -110,7 +128,7 @@ class SoftMix:
         if not pygame.mixer.get_init():
             pygame.mixer.init(SR, -16, 2, 1024)
         self.v = []
-        self.m = None
+        self.src = None
         self.out = []
         self.rem = 0.0
 
@@ -125,19 +143,15 @@ class SoftMix:
         self.v.append(h)
         return h
 
-    def music(self, path, loop):
-        self.m and self.m.stop()
-        self.m = self.play(self.load(path), 0.0, 0.0, loop) if path else None
-
-    def music_vol(self, v):
-        self.m and self.m.vol(v, v)
+    def start(self, render):
+        self.src = render
 
     def tick(self, dt):
         """推进 dt 秒并输出这一段的混音"""
         q = dt * SR + self.rem
         n = int(q)
         self.rem = q - n
-        o = np.zeros((n, 2), "f4")
+        o = self.src(n) if self.src else np.zeros((n, 2), "f4")
         for h in self.v:
             if h.loop:
                 k = (h.i + np.arange(n)) % len(h.x)
@@ -165,29 +179,6 @@ class SoftMix:
         self.v = []
 
 
-# ---------------------------------------------------------------- 语音句柄
-class Voice:
-    """一句正在播放的人物语音及其跟随位置"""
-
-    def __init__(self, au, h, dur, env, posfn, vol, near):
-        self.au, self.h, self.dur, self.env, self.posfn, self.v, self.near = au, h, dur, env, posfn, vol, near
-        self.t = 0.0
-
-    def done(self):
-        return self.t >= self.dur or not self.h
-
-    def stop(self, fade=0.08):
-        self.h and self.h.stop(fade)
-        self.t = self.dur
-
-    def level(self):
-        """当前响度 0..1，驱动口型"""
-        k = self.t * 30
-        i = int(k)
-        e = self.env
-        return 0.0 if i + 1 >= len(e) else (int(e[i], 36) + (int(e[i + 1], 36) - int(e[i], 36)) * (k - i)) / 35
-
-
 # ---------------------------------------------------------------- 主类
 GAIN = dict(
     rain_open=0.42,
@@ -196,7 +187,6 @@ GAIN = dict(
     tunnel=0.55,
     noodle=0.55,
     crowd=0.62,
-    mus_bar=0.85,
     holo=0.50,
     vent=0.30,
     neon=0.16,
@@ -205,17 +195,10 @@ GAIN = dict(
 SPOT = dict(
     noodle=((-52.3, 1.4, -15.3), 2.6, 17.0),
     crowd=((32.5, 1.6, 57.0), 5.0, 26.0),
-    mus_bar=((37.0, 2.0, 58.9), 6.0, 36.0),
     holo=((36.0, 1.8, 26.0), 2.6, 21.0),
 )
-MUS = dict(
-    title=("mus_title", 0.62, True),
-    street=("mus_street", 0.34, True),
-    end_return=("end_return", 0.85, False),
-    end_air=("end_air", 0.85, False),
-    end_sell=("end_sell", 0.8, False),
-    end_duet=("end_duet", 0.85, False),
-)
+GRAND = ("弥音大道", "回声广场", "旧高架")  # 开阔处：铜管、弦乐与完整节奏
+COZY = ("哑巷", "听雨面馆", "方圆便利", "老K义体诊所", "莫记当铺", "SUA INK", "周野改装")  # 巷子与店铺：筝、电钢与鼓刷
 GSND = dict(scan="scan", holo="holo_on", device="holo_on", terminal="ui_open", arm="servo", arm_l="servo", give="glass")
 
 
@@ -225,15 +208,13 @@ class Audio:
     def __init__(self, mix, lamps=(), signs=()):
         self.m = mix
         self.bank = {}
-        self.vols = dict(master=0.9, music=0.7, sfx=0.9, voice=1.0, ambient=0.8)
+        self.vols = dict(master=0.9, music=0.7, sfx=0.9, ambient=0.8)
         self.bed = {}
         self.cur = {}
         self.cars = {}
         self.one = []
-        self.vs = []
-        self.mus = None
-        self.want = None
-        self.mg = 0.0
+        self.scene = None
+        self.lyric = None  # 正在播放的有词乐曲：[(起始拍, 句号), ...]
         self.dk = 0.0
         self.isduck = False
         self.t = 0.0
@@ -247,8 +228,13 @@ class Audio:
         self.signs = np.array(signs, float).reshape(-1, 3)
         self.vents = np.array(lamps, float).reshape(-1, 3)
         self.st = {}
-        p = os.path.join(DIR, "voice", "voice.json")
-        self.vi = json.load(open(p, encoding="utf-8")) if os.path.exists(p) else {}
+        self.score = Score(self._pcm, mix.LAZY)
+        mix.start(self.score.render)
+
+    def _pcm(self, n):
+        import pygame
+
+        return pygame.sndarray.array(pygame.mixer.Sound(os.path.join(DIR, n + ".ogg")))
 
     def snd(self, n):
         if n not in self.bank:
@@ -302,42 +288,35 @@ class Audio:
         n and self.play(n, pos, 0.55, 2.5, 20.0)
 
     def shard(self, i):
-        x = self.snd(f"shard_{i}")
-        v = self.g("music") * 0.95
-        self.solo = 6.0
-        x is not None and self.m.play(x, v, v)
-
-    solo = 0.0
+        """重放第 i 片声片：旋律由乐器奏出，歌词由界面显示"""
+        self.score.solo(f"shard_{i}", self.g("music") * 1.6)
+        self.lyric = [(1, i)]
 
     def duck(self, on):
         self.isduck = bool(on)
 
     def music(self, n):
-        self.want = n
+        """切换场景配乐：title 标题，street 街区"""
+        if n != self.scene:
+            self.scene = n
+            self.score.restart()
+        if self.lyric and len(self.lyric) != 1:
+            self.score.solo(None, 0)
 
     def song(self, ending):
-        self.want = "end_" + ending
+        self.scene = None
+        self.score.restart()
+        self.score.solo("end_" + ending, self.g("music") * 1.5)
+        intro, L = ENDS[ending]
+        self.lyric = [((intro + 2 * k) * 4, i) for k, i in enumerate(L)]
 
-    def voice(self, cid, text, posfn, vol=1.0):
-        k = hashlib.md5(f"{cid}|{text}".encode()).hexdigest()[:12]
-        e = self.vi.get(k)
-        if not e:
-            return None
-        x = self.m.load(os.path.join(DIR, "voice", k + ".ogg"))
-        near = vol >= 1
-        v = Voice(self, None, e[0], e[1], posfn, vol, near)
-        l, r = self._vpan(v)
-        v.h = self.m.play(x, l, r)
-        self.vs.append(v)
-        return v
-
-    def _vpan(self, v):
-        p = np.asarray(v.posfn(), float)
-        l, r = self.pan(p, 2.6 if v.near else 1.8, 60.0 if v.near else 18.0)
-        m = (l + r) / 2 if v.near else 0.0
-        k = 0.55 if v.near else 0.0
-        g = self.g("voice") * v.v * (1.15 if v.near else 0.8)
-        return (l * (1 - k) + m * k) * g, (r * (1 - k) + m * k) * g
+    def singing(self):
+        """正在奏到的歌词：(句号, 句内第几拍)，没有则为 None"""
+        b = self.score.beat()
+        if b is not None:
+            for t, i in reversed(self.lyric or ()):
+                if t <= b < t + 9:
+                    return i, b - t
 
     # ------------------------------------------------------------ 每帧
     def _bed(self, n, l, r, dt, rate=3.0):
@@ -372,7 +351,6 @@ class Audio:
         mode, area, paused = st["mode"], st["area"], st["paused"]
         amb = self.g("ambient") * (0.32 if paused else 1.0) * (0.55 if mode == "ending" else 1.0)
         self.dk += ((1.0 if self.isduck else 0.0) - self.dk) * (1 - math.exp(-dt * 3))
-        self.solo = max(0.0, self.solo - dt)
         amb *= 1 - 0.42 * self.dk
         dip = st.get("dip", 99.0)
         dip = 99.0 if dip is None else dip
@@ -401,10 +379,9 @@ class Audio:
             w = (
                 GAIN[n]
                 * amb
-                * ((0.16 + 0.84 * bar) if n in ("crowd", "mus_bar") else (0.45 + 0.55 * nd) if n == "noodle" else 1.0)
+                * ((0.16 + 0.84 * bar) if n == "crowd" else (0.45 + 0.55 * nd) if n == "noodle" else 1.0)
                 * (1 - under)
             )
-            w *= self.g("music") / max(self.g("ambient"), 0.05) if n == "mus_bar" else 1.0
             self._bed(n, l * w, r * w, dt, 5.0)
         for n, P, ref, far in (("vent", self.vents, 1.2, 11.0), ("neon", self.signs, 1.4, 9.0)):
             if len(P):
@@ -431,37 +408,44 @@ class Audio:
             l, r = self.pan(p, ref, far)
             g = self.g("sfx") * v
             h.vol(l * g, r * g)
-        for v in self.vs:
-            v.t += dt
-            v.h and v.h.vol(*self._vpan(v))
-        self.vs = [v for v in self.vs if not v.done()]
-        self._music(dt, mode, paused, bar, cut if dip < 3 else 1.0, under)
+        self._music(st, bar, under, cut if dip < 3 else 1.0)
 
-    def _music(self, dt, mode, paused, bar, cut, under):
-        if self.want != self.mus:  # 先淡出旧曲，再切换
-            self.mg = max(0.0, self.mg - dt * (1.3 if self.mus else 9.0))
-            if self.mg <= 0:
-                self.mus = self.want
-                n = MUS.get(self.mus)
-                self.m.music(os.path.join(DIR, n[0] + ".ogg") if n else None, n[2] if n else False)
-        else:
-            self.mg = min(1.0, self.mg + dt * 0.7)
-        n = MUS.get(self.mus)
-        if n:
-            self.m.music_vol(
-                min(
-                    1.0,
-                    n[1]
-                    * self.mg**1.5
-                    * self.g("music")
-                    * (1 - 0.42 * self.dk)
-                    * (0.55 if paused and mode != "title" else 1.0)
-                    * (1 - 0.97 * bar if self.mus == "street" else 1.0)
-                    * (1 - 0.35 * under)
-                    * (0.18 if self.solo > 0 and self.mus == "street" else 1.0)
-                    * cut,
-                )
+    def _music(self, st, bar, under, cut):
+        """由地点、动作、情绪与剧情进度决定各层配乐的音量"""
+        mode, area = st["mode"], st["area"]
+        g = self.g("music") * cut * (0.55 if st["paused"] and mode != "title" else 1.0)
+        W = dict.fromkeys(("bed", "beat", "bass", "arp", "warm", "ave", "under", "run", "sad", "tense", "hope", "title"), 0.0)
+        if self.scene == "title":
+            W.update(bed=0.35, title=1.6)
+        elif self.scene == "street":
+            big, shop = area in GRAND, area in COZY
+            out = (1 - under) * (1 - bar)
+            W.update(
+                bed=0.75 - 0.35 * under - 0.6 * bar,
+                beat=(0.8 if big else 0.62 if not shop else 0.0) * out,
+                bass=(0.75 if big else 0.7 if not shop else 0.3) * out,
+                arp=(0.6 if big else 0.45 if not shop else 0.1) * out,
+                warm=(0.85 if shop else 0.0 if big else 0.3) * out,
+                ave=(0.75 if big else 0.0) * out,
+                under=1.15 * under,
+                run=0.62 * out if st["run"] else 0.0,
             )
+            for i in st["shards"]:  # 收到的声片逐句唱进街头配乐
+                W[f"theme{i}"] = (0.35 if self.isduck else 0.85) * (1 - 0.6 * under) * (1 - bar)
+            if self.isduck:  # 对话：节奏让位，换上与台词情绪相称的一层
+                for k, v in dict(beat=0, run=0, bass=0.4, arp=0.25, ave=0.3, warm=0.5, under=0.6).items():
+                    W[k] *= v
+                if st["tone"]:
+                    W[st["tone"]] = 0.95
+        b = self.score.beat()
+        g *= 1.1 * (0.07 if b is not None and b < 9 and mode != "ending" else 1.0)  # 声片奏完最后一个音，街上的配乐就回来
+        L = {k: (v * g, v * g) for k, v in W.items()}
+        if self.scene == "street":  # 酒吧的驻场乐队：门外听到的是闷音版，进门后换成清晰版
+            l, r = self.pan((37.0, 2.0, 58.9), 6.0, 36.0)
+            q = g * (1 - under) * 1.7
+            L["barlo"] = (l * q * (1 - bar), r * q * (1 - bar))
+            L["bar"] = ((0.7 + 0.5 * l) * q * bar, (0.7 + 0.5 * r) * q * bar)
+        self.score.want = L
 
     def _cars(self, cars, dt, amb):
         """最近三辆车各占一个循环声道；胎噪随车速，刹停时只剩电机声"""

@@ -12,6 +12,8 @@ sys.path.insert(0, os.path.dirname(__file__))
 from human import MakeHuman, SKELETON, BONES, BI, PARENT, quads_to_tris, vnormals
 from charparts import Kit, Surface, merge, bone_W, norm, wrap, lathe, tube
 from roster import ROSTER
+import faces
+from PIL import Image
 import meshoptimizer as mo
 from meshoptimizer import simplifier as _ms
 
@@ -40,7 +42,7 @@ _ms.lib.meshopt_simplifySloppy.restype = _z
 
 OUT = os.path.join(os.path.dirname(__file__), "..", "assets", "char")
 TEX = json.load(open(os.path.join(OUT, "textures.json")))
-HEAD = (0.635, 0.165, 1.0, 0.865)
+HEAD = faces.HEAD
 
 # 单品：代理网格, 连通分量(None=全部), 贴图层, 部位, 细节层
 PIECES = {
@@ -104,14 +106,19 @@ class Mats:
     def __init__(self):
         self.n, self.rows = {}, []
 
-    def add(self, name, kind, tint="#ffffff", rough=0.7, metal=0.0, tex=None, nrm=None, det=None, emis=None, es=0.0, dscale=1.0):
+    def add(
+        self, name, kind, tint="#ffffff", rough=0.7, metal=0.0, tex=None, nrm=None, det=None, emis=None, es=0.0, dscale=1.0, fn=0
+    ):
         if name in self.n:
             return self.n[name]
 
         def layer(t):
             if t is None:
                 return -1.0
-            return float(TEX["hi"].index(t)) if t in TEX["hi"] else 1000.0 + TEX["lo"].index(t)
+            for k, b in (("hi", 0), ("lo", 1000), ("face", 2000), ("hair", 3000)):  # 图层编号按类别分段
+                if t in TEX[k]:
+                    return float(b + TEX[k].index(t))
+            raise KeyError(t)
 
         e = lin(emis) * es if emis else np.zeros(3)
         self.n[name] = len(self.rows)
@@ -126,7 +133,7 @@ class Mats:
                 e,
                 float(TEX["nrm"].index(det)) if det else -1.0,
                 dscale,
-                0,
+                float(fn),
                 0,
                 0,
             ]
@@ -278,6 +285,11 @@ def build(mh, c):
             hide[:13380] |= np.isin(domW[:13380], [BI[b + s] for b in ("thigh", "calf", "foot") for s in "LR"]) & (
                 v[:13380, 1] > hem + 0.004
             )
+        if region == "skirt":  # 窄裙里的大腿看不见，去掉免得迈步时穿出裙面
+            hem = np.percentile(cv[f.reshape(-1)][:, 1], 1.5)
+            hide[:13380] |= np.isin(domW[:13380], [BI[b + s] for b in ("thigh", "calf") for s in "LR"]) & (
+                v[:13380, 1] > hem + 0.05
+            )
 
     cloth(c["bottom"], "bottom")
     cloth(c["top"], "top")
@@ -305,14 +317,25 @@ def build(mh, c):
     # ---- 身体
     skin = c["skin"]
     android = "android" in ex
-    M.add("head", "skin", "#ffffff" if not android else "#e6ecf4", 0.46 if not android else 0.22, 0, "head_" + skin)
+    M.add(
+        "head",
+        "skin",
+        "#ffffff" if not android else "#e6ecf4",
+        0.46 if not android else 0.22,
+        0,
+        c["id"],
+        fn=TEX["facen"].index(skin),
+    )
     M.add("body", "skin", "#ffffff" if not android else "#e6ecf4", 0.5 if not android else 0.22, 0, "body_" + skin)
     keep = ~hide[mh.fv].all(1)
     fv, fu = quads_to_tris(mh.fv[keep]), quads_to_tris(mh.fuv[keep])
     uvh = np.c_[mh.uv[:, 0], 1 - mh.uv[:, 1]]  # 图像坐标（v 向下）
     fc = uvh[fu].mean(1)
     ishead = (fc[:, 0] > HEAD[0] + 0.002) & (fc[:, 1] > HEAD[1]) & (fc[:, 1] < HEAD[3])
-    huv = np.c_[(uvh[:, 0] - HEAD[0]) / (HEAD[2] - HEAD[0]), 1 - (uvh[:, 1] - HEAD[1]) / (HEAD[3] - HEAD[1])]
+    inh = (uvh[:, 0] >= HEAD[0]) & (uvh[:, 1] >= HEAD[1]) & (uvh[:, 1] <= HEAD[3])
+    huv = np.zeros_like(uvh)
+    hx, hy = faces.warp(uvh[inh, 0], uvh[inh, 1])
+    huv[inh] = np.c_[hx, 1 - hy]
     mech = np.zeros(len(fv), bool)
     md = domW[fv]
     for s, lv in cutside.items():
@@ -371,7 +394,10 @@ def build(mh, c):
     vm[inner, 0] = tc[0] + (vm[inner, 0] - tc[0]) * 0.74
     parts.append(dict(b, v=vm, nf=fv[cav], body=False, mor=True, f=fv[cav], uv=mh.uv, fuv=fu[cav], mat="mouth"))
     bb &= ~cav
-    parts.append(dict(b, f=fv[h2], uv=huv, fuv=fu[h2], mat="head"))
+    nq = len(fv) // 2
+    hq = h2[:nq] & h2[nq:]
+    headpart = dict(b, f=fv[h2], uv=huv, fuv=fu[h2], mat="head")
+    parts.append(headpart)
     parts.append(dict(b, f=fv[bb], uv=mh.uv, fuv=fu[bb], mat="body"))
 
     # ---- 五官与头发
@@ -405,14 +431,11 @@ def build(mh, c):
         M.add("eye", "eye", "#ffffff", 0.08, 0, "eye_" + eye)
     prox("eyes_high-poly", "eye", eyeW)
     hair = c["hair"]
-    hcol = hair[1] if hair else "#221e1c"
-    if c["brow"] and not android:
-        M.add("brow", "hair", hcol if not (hair and len(hair) > 2) else "#2a2422", 0.8, 0, f"brow{c['brow']}")
-        prox(f"eyebrows_eyebrow{c['brow']:03d}", "brow")
     M.add("lash", "hair", "#0c0a0a", 0.8, 0, f"lash{c['lash']}")
     prox(f"eyelashes_eyelashes{c['lash']:02d}", "lash")
-    M.add("teeth", "teeth", "#e8e4dc", 0.25, 0, "teeth")
+    M.add("teeth", "teeth", "#d2cabc", 0.30, 0, "teeth")
     prox("teeth_teeth_base", "teeth")
+    seat_teeth(parts[-1], H / 1.75)
     body_only = [p for p in parts if p.get("body")]
     S = Surface([dict(v=p["v"], f=p["f"], W=p["W"]) for p in parts if p["group"] in ("body", "cloth")])
     SB = Surface([dict(v=v, f=quads_to_tris(mh.fv), W=mh.W)])
@@ -421,18 +444,18 @@ def build(mh, c):
     if hair:
         es = hair[2] if len(hair) > 2 else 0
         if hair[0] in ("mohawk", "cards"):
-            M.add("hair", "hair", hair[1], 0.5, 0, "hairstrip", None, None, hair[1], es * 2.2)
+            M.add("hair", "hair", hair[1], 0.5, 0, "strip", None, None, hair[1], es * 2.2)
             ps = (
                 KB.mohawk("hair", h=hair[3], seed=3) + KB.scalp_cards("hair2", L=0.012, dens=420, up=0.2)
                 if hair[0] == "mohawk"
                 else KB.scalp_cards("hair", L=hair[3], dens=900, spike=0.35, up=0.3)
             )
             if hair[0] == "mohawk":
-                M.add("hair2", "hair", "#1c1a1a", 0.7, 0, "hairstrip")
+                M.add("hair2", "hair", "#1c1a1a", 0.7, 0, "strip")
             for p in ps:
                 parts.append(dict(p, group="hair"))
         else:
-            M.add("hair", "hair", hair[1], 0.42, 0, "hair_" + hair[0], None, None, hair[1], es * 2.2)
+            M.add("hair", "hair", hair[1], 0.42, 0, hair[0], None, None, hair[1], es * 2.2)
 
             def hw(q, cv):
                 W = q["W"].copy()
@@ -447,6 +470,20 @@ def build(mh, c):
                 rim = J[BI["eyeL"]][1] + (0.040 if hat in ("cap", "hardhat") else 0.056)
                 ok = (q["v"][q["f"]][:, :, 1] < rim).all(1)
                 q["f"], q["fuv"] = q["f"][ok], q["fuv"][ok]
+    smooth_head(
+        mh,
+        c,
+        parts,
+        headpart,
+        M,
+        J,
+        v,
+        mh.fv[keep][hq],
+        mh.fuv[keep][hq],
+        huv,
+        uvh,
+        hat=hair and hair[0] not in ("mohawk", "cards") and hat,
+    )
     # ---- 附加零件
     G = {}
 
@@ -571,7 +608,7 @@ def build(mh, c):
         elif k == "hood":
             add += K.hood(fab(a[0], "nylon", 0.75))
         elif k in ("fedora", "fedora_cocked"):
-            M.add("hat", "cloth", a[0], 0.85, 0, "fedora", None, "knit")
+            M.add("hat", "cloth", a[0], 0.85, 0, "fedora", None, "knit", dscale=5.0)
             q = mh.fit("hat_fedora01" if k == "fedora" else "hat_fedora_cocked", vd)
             parts.append(
                 dict(
@@ -774,7 +811,7 @@ def finalize(mh, c, parts, M, J, solefix, vd, ground):
     dM = np.array(dM)
     o = 0
     order = sorted(
-        parts, key=lambda p: 0 if (p["mat"] in ("head", "eye", "brow", "lash", "teeth", "mouth")) else 1
+        parts, key=lambda p: 0 if (p["mat"] in ("head", "eye", "lash", "teeth", "mouth")) else 1
     )  # 面部顶点排最前，形变表更小
     nface = 0
     for p in order:
@@ -788,15 +825,17 @@ def finalize(mh, c, parts, M, J, solefix, vd, ground):
         vi = f.reshape(-1)[first]
         ui = fuv.reshape(-1)[first]
         v = p["v"]
-        nn = vnormals(v, p.get("nf", f)) if not p.get("body") else BODYN(mh, v)
+        nn = p["n"] if "n" in p else vnormals(v, p.get("nf", f)) if not p.get("body") else BODYN(mh, v)
         P.append(v[vi])
         N.append(nn[vi])
         U.append(uv[ui])
         W.append(p["W"][vi])
         MT.append(np.full(len(vi), M.n[p["mat"]]))
         FI.append((inv.reshape(-1, 3) + o, p["mat"]))
-        if p["mat"] in ("head", "eye", "brow", "lash", "teeth", "mouth"):
-            if p.get("body") or p.get("mor"):
+        if p["mat"] in ("head", "eye", "lash", "teeth", "mouth"):
+            if "op" in p:
+                MD.append(np.stack([p["op"](d)[vi] for d in dM]))
+            elif p.get("body") or p.get("mor"):
                 MD.append(dM[:, vi])
             elif p["mat"] == "eye":
                 MD.append(np.zeros((len(dM), len(vi), 3)))
@@ -820,7 +859,7 @@ def finalize(mh, c, parts, M, J, solefix, vd, ground):
     F0 = np.concatenate([f for f, _ in FI])
     MD = np.concatenate(MD, 1) if MD else np.zeros((len(dM), 0, 3))
     # LOD：保持同一顶点缓冲，仅简化索引
-    noshrink = {"brow", "lash", "teeth"}
+    noshrink = {"lash", "teeth", "hairedge"}
 
     def lod(ratio, err, drop):
         out = []
@@ -828,7 +867,7 @@ def finalize(mh, c, parts, M, J, solefix, vd, ground):
             if m in drop:
                 continue
             src = f.astype(np.uint32).reshape(-1)
-            n = max(int(len(src) * ratio) // 3 * 3, 36)
+            n = max(int(len(src) * ratio * (0.4 if m == "head" else 1)) // 3 * 3, 36)
             if m.startswith("glow") or len(src) < 90:
                 if ratio < 0.15 and len(src) > 300:
                     pass
@@ -853,7 +892,7 @@ def finalize(mh, c, parts, M, J, solefix, vd, ground):
             out.append(r.copy())
         return np.concatenate(out)
 
-    L1 = lod(0.30, 0.02, noshrink - {"brow"})
+    L1 = lod(0.30, 0.02, noshrink)
     L2 = lod(0.07, 0.06, noshrink | {"eye"})
     lo, hi = P.min(0), P.max(0)
     q = np.round((P - lo) / (hi - lo) * 65535).astype(np.uint16)
@@ -887,6 +926,63 @@ def finalize(mh, c, parts, M, J, solefix, vd, ground):
         holo=np.int32(c["holo"]),
     )
     return len(P), len(F0), len(L1) // 3, len(L2) // 3, len(M.rows)
+
+
+def seat_teeth(p, k):
+    """素材的上排牙只到唇线，张嘴时看不见：上排下移前移、下排收低，露齿关系与真人一致"""
+    v, f = p["v"], p["f"]
+    r = np.arange(len(v))
+    for _ in range(200):  # 连通分量：每颗牙与牙龈各自整体移动
+        m = r[f].min(1)
+        n = r.copy()
+        np.minimum.at(n, f.ravel(), np.repeat(m, f.shape[1]))
+        if (n == r).all():
+            break
+        r = n
+    y0 = v[:, 1].mean()
+    for q in np.unique(r):
+        s = r == q
+        up = v[s, 1].mean() > y0
+        v[s] += np.array([0, -0.0042, 0.0035] if up else [0, -0.0030, 0.0010]) * k
+
+
+def smooth_head(mh, c, parts, hp, M, J, v, q, fq, huv, uvh, hat):
+    """头部细分、脸部贴图烘焙、发际线碎发"""
+    v2, f2, uv2, fu2, W2, op, nb, border = faces.subdivide(v, q, huv, fq, mh.W, BODYN(mh, v))
+    n2 = vnormals(v2, f2)
+    n2[border] = nb[border]
+    n2 /= np.linalg.norm(n2, axis=1, keepdims=True) + 1e-12
+    hp.update(v=v2, f=f2, uv=uv2, fuv=fu2, W=W2, n=n2, op=op)
+    hc = v[np.unique(q)]
+    hc = hc[hc[:, 1] > J[BI["head"]][1]].mean(0) * [0, 1, 1]
+    a, _ = faces.raster(uv2, fu2, np.concatenate([v2[f2], n2[f2]], -1))
+    im, d = faces.bake_face(sys.argv[1], c, a[..., :3], a[..., 3:])
+    im.save(os.path.join(OUT, "face", c["id"] + ".webp"), quality=92, method=4, alpha_quality=80, exact=True)
+    hs = [p for p in parts if p.get("group") == "hair"]
+    for p in hs:  # 头皮附近的发片法线向外过渡，消除折面感
+        r = p["v"] - hc
+        k = np.linalg.norm(r, axis=1, keepdims=True)
+        w = 0.55 * (1 - faces.ss(0.13, 0.19, k)) * faces.ss(-0.10, -0.03, r[:, 1:2])
+        n = vnormals(p["v"], p["f"]) * (1 - w) + r / k * w
+        p["n"] = n / (np.linalg.norm(n, axis=1, keepdims=True) + 1e-12)
+    if not c["hair"]:
+        return
+    rng = np.random.default_rng(zlib.crc32(c["id"].encode()) + 1)
+    pts = []
+    for p in hs:
+        t = TEX["hair"][int(M.rows[M.n[p["mat"]]][6]) - 3000]
+        al = np.asarray(Image.open(os.path.join(OUT, "hair", t + ".webp")).convert("RGBA").getchannel("A").resize((512, 512)))
+        pts.append(faces.samples(p["v"], p["f"], 60000, rng, p["uv"], p.get("fuv", p["f"]), al))
+    pts = np.concatenate(pts)
+    sc = faces.samples(v2, f2, 120000, rng)
+    k = faces.hair_cards(
+        c, a[..., :3], a[..., 3:], d, hc, sc[sc[:, 1] > hc[1] - 0.12], pts[np.linalg.norm(pts - hc, axis=1) < 0.2], rng
+    )
+    if hat:
+        rim = J[BI["eyeL"]][1] + (0.040 if hat in ("cap", "hardhat") else 0.056)
+        k["f"] = k["f"][(k["v"][k["f"]][:, :, 1] < rim).all(1)]
+    M.add("hairedge", "hair", c["hair"][1] if c["hair"][0] != "mohawk" else "#1c1a1a", 0.42, 0, "strip")
+    parts.append(dict(k, W=bone_W(len(k["v"]), "head"), mat="hairedge", group="hair"))
 
 
 def cavity(f, use, v, c):
