@@ -38,9 +38,10 @@ def step(i=None):
         gc.collect()
         objs = sum(type(o).__name__ in GLK for o in gc.get_objects())
         D = np.hypot(*(r.pos[:, None, [0, 2]] - r.pos[None][:, :, [0, 2]]).transpose(2, 0, 1)) + np.eye(len(r.pos)) * 9
-        rec.append((rss(), objs))
+        mus = sum(s.x.nbytes for s in list(g.audio.score.st.values()) if s.x is not None) / 1e6  # 已解码的配乐分轨，随地点装入和卸载
+        rec.append((rss(), objs, mus))
         print(
-            f"{tick // 1800:3d} 分 内存 {rec[-1][0]:7.1f} MB 显存对象 {objs} 人物最近间距 {D.min():.2f} 分支 {len(g.story.d['read'])} {done} 谈过 {len(talks)} 实耗 {time.time() - t0:.0f}s",
+            f"{tick // 1800:3d} 分 内存 {rec[-1][0]:7.1f} MB（含配乐 {mus:.0f}） 显存对象 {objs} 人物最近间距 {D.min():.2f} 分支 {len(g.story.d['read'])} {done} 谈过 {len(talks)} 实耗 {time.time() - t0:.0f}s",
             flush=True,
         )
 
@@ -107,5 +108,5 @@ while tick < mins * 1800:
 a = np.array(rec)
 h = len(a) // 2
 print(
-    f"前半段内存均值 {a[:h, 0].mean():.1f} MB，后半段 {a[h:, 0].mean():.1f} MB；显存对象 {a[:, 1].min():.0f}–{a[:, 1].max():.0f}；GL 错误 {ctx.error}"
+    f"前半段内存均值 {a[:h, 0].mean():.1f} MB，后半段 {a[h:, 0].mean():.1f} MB；扣除配乐后 {(a[:h, 0] - a[:h, 2]).mean():.1f} → {(a[h:, 0] - a[h:, 2]).mean():.1f} MB；显存对象 {a[:, 1].min():.0f}–{a[:, 1].max():.0f}；GL 错误 {ctx.error}"
 )
