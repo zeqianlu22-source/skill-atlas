@@ -1,0 +1,4 @@
+// 景深：黄金角散景，近处保持清晰
+in vec2 uv; out vec4 o; uniform sampler2D tHdr, tDepth; uniform vec4 uDof; // 焦距, 清晰范围, 最大半径(px@1080), 强度
+float coc(float z){ return clamp((abs(z-uDof.x)-uDof.y)/(uDof.x*.9+1.2),0.,1.)*uDof.w; }
+void main(){ float z = linDepth(texture(tDepth,uv).r); float c0 = coc(z); vec3 s = texture(tHdr,uv).rgb; float w = 1.; float R = uDof.z*uRes.y/1080.; if (uDof.w > .01){ s = min(s,vec3(9.)); float j = ign(gl_FragCoord.xy)*6.28; for (int i=1;i<26;i++){ float r = sqrt(float(i)/26.); float a = float(i)*2.39996+j; vec2 q = uv + vec2(cos(a),sin(a))*r*R*uRes.zw; float zq = linDepth(texture(tDepth,q).r); float c = zq > z-.25 ? min(coc(zq),c0*1.2) : coc(zq); float k = smoothstep(r-.12,r+.04,c); vec3 t = min(texture(tHdr,q).rgb,vec3(9.)); k *= 1.+.35*luma(t); s += t*k; w += k; } } o = vec4(s/w,1.); }
