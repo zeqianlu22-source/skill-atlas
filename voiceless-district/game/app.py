@@ -1,5 +1,5 @@
 """游戏主体：把模拟、剧情、镜头、渲染、界面、音频串成一个可步进的对象。窗口版（main.py）与离屏录制/测试共用同一套代码"""
-import math, random, time
+import json, math, os, random, time
 import numpy as np
 from PIL import Image
 from engine.core.mathx import norm, perspective, view_dir, yaw_pitch_dir
@@ -15,11 +15,21 @@ from game.player import Player, EYE
 from game.stage import Stage
 from game.story import Story, QUESTS, SHARDS, CLUES, ENDINGS, LAST
 from game.talk import Talk
-from game.things import build, CLUE_OF, TEXT_OF, DRINKS, EVENTS, AFTER, Store
+from game.things import ROOT, build, CLUE_OF, TEXT_OF, DRINKS, EVENTS, AFTER, Store
 from game.traffic import Traffic
 
 STEP = 1 / 30; START = ((-8.9, .15, 26.), 0.05); CLOCK0 = 21.62; CLOCK_K = 6 / 3600
 TIERS = ["低", "中", "高", "极致"]
+
+
+def auto_tier(ctx):
+    """按显卡型号给出起始画质档，运行中再由 adapt() 按实测帧时间调整"""
+    n = ctx.info["GL_RENDERER"].lower(); return "低" if any(k in n for k in ("llvmpipe", "softpipe", "swiftshader", "basic render", "gdi")) else "中" if "intel" in n and "arc" not in n else "高"
+
+
+def city_sounds():
+    """固定声源位置：(通风口/蒸汽, 会闪烁的霓虹)"""
+    d = json.load(open(os.path.join(ROOT, "assets", "world", "city.json"), encoding="utf-8")); return [e["p"] for e in d["emitters"] if e["kind"] == "steam"], [l[:3] for l in d["lights"] if l[13] > 0 or (l[14] > 0 and l[1] < 5)]
 
 
 class Inp:
@@ -55,8 +65,8 @@ class Ending:
 class Game:
     INTRO = ["2091 年。雾港，第七区。", "七年前的一个晚上，全城忽然没有了声音。", "后来每个人都领到一副面具，用别人的嗓子说话。", "你替人收集剩下的真声。今晚的委托只有一句：找到《雨停之前》。"]
 
-    def __init__(s, ctx, size, store=None, audio=None, target=None, quality=None, seed=7, progress=lambda *_: None):
-        s.ctx, s.size, s.target = ctx, tuple(size), target; s.store = store or Store(); s.set = s.store.settings; s.auto_q = quality is None and s.set["quality"] == "自动"; q = quality or ("高" if s.auto_q else s.set["quality"]); s.r = Renderer(ctx, size, q, target, progress); s.info = s.r.assets.info; s.world = World(s.info); s.seed = seed; s.nav = Nav(); s.cv = Canvas(ctx); s.story = Story()
+    def __init__(s, ctx, size, store=None, audio=None, target=None, quality=None, seed=7, progress=lambda *_: None, canvas=None):
+        s.ctx, s.size, s.target = ctx, tuple(size), target; s.store = store or Store(); s.set = s.store.settings; s.auto_q = quality is None and s.set["quality"] == "自动"; q = quality or (auto_tier(ctx) if s.auto_q else s.set["quality"]); s.r = Renderer(ctx, size, q, target, progress); s.info = s.r.assets.info; s.world = World(s.info); s.seed = seed; s.nav = Nav(); s.cv = canvas or Canvas(ctx); s.story = Story()
         if audio is None: from engine.audio.audio import NullAudio; audio = NullAudio()
         s.audio = audio; s.things = build(s.info); s.sc = Scene(); s.cam = Camera(); s.t = 0.; s.fps = 60.; s.real = 1 / 60; s.on_window = lambda k: None; s.running = True; s.started = False; s._sim(); s.hud = Hud(s); s.menus = Menus(s); s.to_title(False)
 
@@ -98,7 +108,7 @@ class Game:
 
     def apply_setting(s, k, v):
         s.set[k] = v
-        if k == "quality": s.auto_q = v == "自动"; s.r.set_quality("高" if v == "自动" else v); s.r.dyn = 1.; s.bench = None
+        if k == "quality": s.auto_q = v == "自动"; s.r.set_quality(auto_tier(s.ctx) if v == "自动" else v); s.r.dyn = 1.
         elif k == "dynres" and not v: s.r.dyn = 1.
         elif k in ("master", "music", "sfx", "voice", "ambient"): s.audio.volumes(s.set)
         elif k in ("fullscreen", "resolution", "vsync"): s.on_window(k)

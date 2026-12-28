@@ -44,7 +44,7 @@ class Talk:
         s.line = l; s.phase = "line"; s.pt = 0.; s.reveal = 0.; s.auto = 0.; s.st.apply(l.eff, s.id); g = s.g; a = s.a
         if l.who == s.id:
             a.mood = None if l.mood == "calm" else l.mood; s.gname = ""
-            if l.gest in GEST: a.gesture(l.gest); s.gname, s.gt = ZH.get(l.gest, ""), DUR[l.gest]
+            if l.gest in GEST: a.gesture(l.gest); g.audio.gesture(l.gest, g.crowd.rig.head(s.n.i)); s.gname, s.gt = ZH.get(l.gest, ""), DUR[l.gest]
             elif l.gest in ACT: a.set(l.gest); s.gname, s.gt = {"sign": "手语", "dance": "起舞", "preach": "布道", "cards": "翻牌", "write": "书写", "grill": "翻烤"}.get(l.gest, ""), 3.
             if l.gest not in ACT and a.act in ("sign", "dance", "preach", "cards", "write", "grill"): a.set("idle")
             silent = l.text.startswith("（"); s.voice = None if silent else g.audio.voice(s.id, l.text, lambda: g.crowd.rig.head(s.n.i)); s.dur = s.voice.dur if s.voice else max(1.2, len(l.text) * .15); s._cut("wide" if l.gest in WIDE else "line")
