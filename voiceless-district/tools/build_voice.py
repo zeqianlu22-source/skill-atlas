@@ -32,6 +32,16 @@ def lines():
     return [k for k in o if clean(k[1]) and k[0] != "shen_mo"]
 
 
+def voiced(x):
+    """浊音帧数（5 ms 一帧）"""
+    import pyworld as pw; x = np.asarray(x, "f8"); x = np.interp(np.arange(0, len(x), 44100 / 16000), np.arange(len(x)), x); return int((pw.harvest(x, 16000, 90., 600., 5.)[0] > 0).sum())
+
+
+def after_gap(x):
+    """取停顿之后的那个字"""
+    e = np.convolve(np.abs(x), np.ones(882) / 882, "same"); q = np.nonzero(e > e.max() * .05)[0]; g = np.diff(q); j = int(g.argmax()); return x[max(0, q[j + 1] - 600):] if g[j] > 2000 else x
+
+
 def raw(i, n):
     import sherpa_onnx as so
     d = os.environ["TTS_DIR"]; os.makedirs(CACHE, exist_ok=True); p = lambda x: os.path.join(d, x)
@@ -39,7 +49,13 @@ def raw(i, n):
     jobs = [("syl_" + c, c + "。", .75) for c in sorted(set("".join(v[1] for v in SHARDS.values())) - set("，"))] + [(key(c, t), clean(t), 1.) for c, t in lines()]
     for k, t, sp in jobs[i::n]:
         f = os.path.join(CACHE, k + ".npy")
-        if not os.path.exists(f): a = e.generate(t, sid=0, speed=sp); np.save(f + ".tmp.npy", np.asarray(a.samples, "f4")); os.replace(f + ".tmp.npy", f)
+        if not os.path.exists(f):
+            a = e.generate(t, sid=0, speed=sp)
+            x = np.asarray(a.samples, "f4")
+            for t2, sp2 in ((t, .55), (t[0] + "，" + t, .8), ("好，" + t, .7), (t[0] + "，" + t, .6), (t, .4)):          # 单字偶尔会合成得过短、没有浊音：换说法重试
+                if not k.startswith("syl_") or voiced(x) > 30: break
+                x = after_gap(np.asarray(e.generate(t2, sid=0, speed=sp2).samples, "f4")) if "，" in t2 else np.asarray(e.generate(t2, sid=0, speed=sp2).samples, "f4")
+            np.save(f + ".tmp.npy", x); os.replace(f + ".tmp.npy", f)
 
 
 FX = {"qi": "bot", "ting": "holo", "lu": "radio", "tieshan": "radio", "baiya": "radio", "zero": "radio"}

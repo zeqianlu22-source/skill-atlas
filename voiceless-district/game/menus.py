@@ -75,7 +75,7 @@ class Menus:
         s._list(c, it, x, y + 168); c.text(x + 6, c.H - 48, "WASD 移动   鼠标 视角   Shift 奔跑   F 互动   Tab 档案   Esc 菜单", 19, WHITE, .55 * u)
 
     def _about(s, c):
-        s._bg(c, "制作说明", "ABOUT"); c.para(110, 190, "《失声区》是一款原创的第一人称叙事探索游戏。城市、人物、招牌广告、剧情与音乐均为本项目原创，由 Python 程序生成或组织；画面由自研的 ModernGL 延迟渲染引擎实时绘制。\n\n字体：Noto Sans/Serif CJK、Orbitron、Rajdhani（SIL Open Font License）。人体基础网格与皮肤贴图来自 MakeHuman 社区（CC0）。人物语音由 espeak-ng 合成后处理，在世界观中对应“声纹面具”的合成嗓音。\n\n技术栈：Python、ModernGL、pygame-ce、NumPy、Pillow。", 25, 1150, WHITE, .92, lh=1.75)
+        s._bg(c, "制作说明", "ABOUT"); c.para(110, 190, "《失声区》是一款原创的第一人称叙事探索游戏。城市、人物、招牌广告、剧情与音乐均为本项目原创，由 Python 程序生成或组织；画面由自研的 ModernGL 延迟渲染引擎实时绘制。\n\n字体：Noto Sans/Serif CJK、Orbitron、Rajdhani（SIL Open Font License）。人体基础网格与皮肤贴图来自 MakeHuman 社区（CC0）。人物语音与歌声由 MeloTTS 普通话声库（MIT）经 sherpa-onnx（Apache 2.0）合成，再用 WORLD 声码器（BSD）按角色改变音高与音色，对应世界观里的“声纹面具”；没有使用真人录音。\n\n技术栈：Python、ModernGL、pygame-ce、NumPy、Pillow。", 25, 1150, WHITE, .92, lh=1.75)
 
     def _ends(s, c): s._bg(c, "结局收藏", "ENDINGS"); s._tab5(c, 150)
 
@@ -101,7 +101,7 @@ class Menus:
                 c.panel(X + W - 74, y + 4, 60, rh - 13, (.16, .15, .02) if v else DARK, .9, YEL if v else GREY, .9, (6, 0, 6, 0), 1.2, 0); c.rect(X + W - 74 + (32 if v else 5), y + 9, 23, rh - 23, YEL if v else GREY, 1); c.text(X + W - 92, y + 24, "开" if v else "关", 19, WHITE, .8, "r", 1.)
                 if d or cl or (on and I.keys & {"return", "space"}): ch = (kk, not v)
             elif isinstance(kind, list):
-                j = kind.index(v) if v in kind else 0; t = f"{v}（{g.r.qname}）" if kk == "quality" and v == "自动" else v; c.text(X + W / 2, y + 24, str(t), 21, YEL if on else WHITE, 1, "b", .5); [c.poly(X + W / 2 + q * 150, y + 16, 5, 3, -q * math.pi / 2, WHITE, .9 if on else .4) for q in (-1, 1)]
+                j = kind.index(v) if v in kind else 0; t = f"{v}（{g.r.qname}）" if kk == "quality" and v == "自动" else v; c.text(X + W / 2, y + 24, str(t), 21, YEL if on else WHITE, 1, "b", .5); [c.poly(X + W / 2 + q * 150, y + 16, 5, 3, q * math.pi / 2, WHITE, .9 if on else .4) for q in (-1, 1)]
                 if cl: d = 1 if I.mouse[0] / c.k > X + W / 2 else -1
                 if d: ch = (kk, kind[(j + d) % len(kind)])
             else:

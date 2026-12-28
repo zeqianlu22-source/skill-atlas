@@ -189,6 +189,8 @@ def build(mh, c):
     if "tattoo" in ex:                                             # 手臂与颈侧的发光纹身：独立材质 + 电路图案
         tt = np.isin(md, [BI[x + s] for x in ("uarm", "larm", "ftwist") for s in "LR"]).all(1) & bb
         M.add("tattoo", "skin", "#ffffff", .5, 0, "body_" + skin, None, None, ex["tattoo"][1], 2.4); parts.append(dict(b, f=fv[tt], uv=np.c_[mh.uv], fuv=fu[tt], mat="tattoo")); bb &= ~tt
+    tq = toM(mh.fit("teeth_teeth_base", vd)["v"]); tc = tq.mean(0); cav = bb & cavity(fv, bb, v, tc)      # 口腔内壁在身体贴图区，但要跟着表情形变
+    M.add("mouth", "teeth", "#3a1214", .5, 0); inner = np.setdiff1d(np.unique(fv[cav]), np.unique(fv[ishead])); vm = v.copy(); vm[inner, 0] = tc[0] + (vm[inner, 0] - tc[0]) * .74; parts.append(dict(b, v=vm, nf=fv[cav], body=False, mor=True, f=fv[cav], uv=mh.uv, fuv=fu[cav], mat="mouth")); bb &= ~cav
     parts.append(dict(b, f=fv[h2], uv=huv, fuv=fu[h2], mat="head")); parts.append(dict(b, f=fv[bb], uv=mh.uv, fuv=fu[bb], mat="body"))
     # ---- 五官与头发
     def prox(name, mat, wfix=None, grp="face"):
@@ -352,7 +354,7 @@ def finalize(mh, c, parts, M, J, solefix, vd, ground):
         for n, w in lst: mh.apply(d, f"expression/units/{race}/{n}", w)
         dM.append(d * .1)
     dM = np.array(dM); o = 0
-    order = sorted(parts, key=lambda p: 0 if (p["mat"] in ("head", "eye", "brow", "lash", "teeth")) else 1)     # 面部顶点排最前，形变表更小
+    order = sorted(parts, key=lambda p: 0 if (p["mat"] in ("head", "eye", "brow", "lash", "teeth", "mouth")) else 1)     # 面部顶点排最前，形变表更小
     nface = 0
     for p in order:
         f = p["f"]
@@ -362,8 +364,8 @@ def finalize(mh, c, parts, M, J, solefix, vd, ground):
         vi = f.reshape(-1)[first]; ui = fuv.reshape(-1)[first]; v = p["v"]
         nn = vnormals(v, p.get("nf", f)) if not p.get("body") else BODYN(mh, v)
         P.append(v[vi]); N.append(nn[vi]); U.append(uv[ui]); W.append(p["W"][vi]); MT.append(np.full(len(vi), M.n[p["mat"]])); FI.append((inv.reshape(-1, 3) + o, p["mat"]))
-        if p["mat"] in ("head", "eye", "brow", "lash", "teeth"):
-            if p.get("body"): MD.append(dM[:, vi])
+        if p["mat"] in ("head", "eye", "brow", "lash", "teeth", "mouth"):
+            if p.get("body") or p.get("mor"): MD.append(dM[:, vi])
             elif p["mat"] == "eye": MD.append(np.zeros((len(dM), len(vi), 3)))
             else: MD.append((dM[:, p["refs"][vi]] * p["rw"][vi][None, ..., None]).sum(2))
             nface = o + len(vi)
@@ -399,6 +401,16 @@ def finalize(mh, c, parts, M, J, solefix, vd, ground):
                         i0=F0.reshape(-1).astype("u2" if len(P) < 65536 else "u4"), i1=L1.astype("u2" if len(P) < 65536 else "u4"), i2=L2.astype("u2" if len(P) < 65536 else "u4"), J=J.astype("f4"), morph=md16, mscale=np.float32(mds), nface=nface,
                         mats=np.array(M.rows, "f4"), sole=np.float32(-solefix), height=np.float32(P[:, 1].max()), holo=np.int32(c["holo"]))
     return len(P), len(F0), len(L1) // 3, len(L2) // 3, len(M.rows)
+
+
+def cavity(f, use, v, c):
+    """身体贴图区中，只与嘴唇相连、整块都在嘴附近的连通片 = 口腔内壁"""
+    from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components
+    q = f[use]; a = q.reshape(-1); b = np.roll(q, 1, 1).reshape(-1); _, l = connected_components(coo_matrix((np.ones(len(a)), (a, b)), (len(v), len(v))), False); m = np.zeros(len(f), bool); fl = l[q[:, 0]]
+    for k in np.unique(fl):
+        p = v[np.unique(q[fl == k])]
+        if (np.abs(p - c) < [.07, .07, .09]).all(): m[np.nonzero(use)[0][fl == k]] = True
+    return m
 
 
 _BN = {}

@@ -11,7 +11,7 @@ WARM, COOL = "#ffcf90", "#cfe4ff"
 
 # 材质：名称 -> (种类, 贴图, 每块米数, 粗糙倍率, 金属倍率, 法线倍率)
 # 种类 0 标准 1 窗户(室内映射) 2 招牌 3 动态广告屏 4 自发光 5 路面 6 路面标线 7 海报 8 可染色漆面
-_M = [("asphalt", 5, "asphalt", 3.0, 1, 1, 1), ("pave", 0, "pave", 2.4, 1, 1, 1), ("slab", 0, "slab", 2.6, 1, 1, 1), ("concrete", 0, "concrete", 4.0, 1, 1, 1), ("plaster", 0, "plaster", 4.0, 1, 1, 1), ("brick", 0, "brick", 1.7, 1, 1, 1),
+_M = [("asphalt", 5, "asphalt", 3.0, 1, 1, 1), ("pave", 0, "pave", 1.7, 1, 1, 1), ("slab", 0, "slab", 2.6, 1, 1, 1), ("concrete", 0, "concrete", 4.0, 1, 1, 1), ("plaster", 0, "plaster", 4.0, 1, 1, 1), ("brick", 0, "brick", 1.7, 1, 1, 1),
       ("ceramic", 0, "ceramic", 1.4, 1, 1, 1), ("panel", 0, "panel", 3.4, 1, 1, 1), ("corrugated", 0, "corrugated", 1.4, 1, 1, 1), ("rust", 0, "rust", 2.0, 1, 1, 1), ("metal", 0, "metal", 1.0, 1, 1, 1), ("shutter", 0, "shutter", 1.0, 1, 1, 1), ("grate", 0, "grate", .7, 1, 1, 1),
       ("wood", 0, "wood", 1.3, 1, 1, 1), ("fabric", 0, "fabric", .5, 1, 1, 1), ("plastic", 0, "plastic", .8, 1, 1, 1), ("cardboard", 0, "cardboard", .7, 1, 1, 1), ("greeble", 0, "greeble", 5.0, 1, 1, 1), ("checker", 0, "checker", 1.6, 1, 1, 1), ("plain", 0, "plain", 1.0, 1, 0, 1), ("precast", 0, "precast", 3.2, 1, 1, 1),
       ("rubber", 0, "plastic", .8, 1.7, 0, 1), ("lacquer", 0, "plain", 1.0, .45, 0, .3), ("carglass", 0, "plain", 1.0, .10, 0, 0), ("darkglass", 0, "plain", 2.0, .14, .0, .15), ("canopy", 8, "fabric", .5, .8, 0, 1), ("paint", 8, "plain", 1.0, .42, .35, .2),

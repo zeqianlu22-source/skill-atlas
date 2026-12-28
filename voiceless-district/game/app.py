@@ -18,7 +18,7 @@ from game.talk import Talk
 from game.things import ROOT, build, CLUE_OF, TEXT_OF, DRINKS, EVENTS, AFTER, Store
 from game.traffic import Traffic
 
-STEP = 1 / 30; START = ((-8.9, .15, 26.), 0.05); CLOCK0 = 21.62; CLOCK_K = 6 / 3600
+STEP = 1 / 30; START = ((-10.9, .15, 27.5), 0.16); CLOCK0 = 21.62; CLOCK_K = 6 / 3600
 TIERS = ["低", "中", "高", "极致"]
 
 
@@ -68,7 +68,7 @@ class Game:
     def __init__(s, ctx, size, store=None, audio=None, target=None, quality=None, seed=7, progress=lambda *_: None, canvas=None):
         s.ctx, s.size, s.target = ctx, tuple(size), target; s.store = store or Store(); s.set = s.store.settings; s.auto_q = quality is None and s.set["quality"] == "自动"; q = quality or (auto_tier(ctx) if s.auto_q else s.set["quality"]); s.r = Renderer(ctx, size, q, target, progress); s.info = s.r.assets.info; s.world = World(s.info); s.seed = seed; s.nav = Nav(); s.cv = canvas or Canvas(ctx); s.story = Story()
         if audio is None: from engine.audio.audio import NullAudio; audio = NullAudio()
-        s.audio = audio; s.things = build(s.info); s.sc = Scene(); s.cam = Camera(); s.t = 0.; s.fps = 60.; s.real = 1 / 60; s.on_window = lambda k: None; s.running = True; s.started = False; s._sim(); s.hud = Hud(s); s.menus = Menus(s); s.to_title(False)
+        s.audio = audio; s.things = build(s.info); s.sc = Scene(); s.cam = Camera(); s.t = s.sdt = 0.; s.inp = Inp(); s.new_q = None; s.fps = 60.; s.real = 1 / 60; s.on_window = lambda k: None; s.running = True; s.started = False; s._sim(); s.hud = Hud(s); s.menus = Menus(s); s.to_title(False)
 
     # ---------------------------------------------------------------- 会话
     def _sim(s):
@@ -108,7 +108,7 @@ class Game:
 
     def apply_setting(s, k, v):
         s.set[k] = v
-        if k == "quality": s.auto_q = v == "自动"; s.r.set_quality(auto_tier(s.ctx) if v == "自动" else v); s.r.dyn = 1.
+        if k == "quality": s.auto_q = v == "自动"; s.new_q = auto_tier(s.ctx) if v == "自动" else v          # 界面绘制途中不能重建贴图，留到下一帧开头
         elif k == "dynres" and not v: s.r.dyn = 1.
         elif k in ("master", "music", "sfx", "voice", "ambient"): s.audio.volumes(s.set)
         elif k in ("fullscreen", "resolution", "vsync"): s.on_window(k)
@@ -282,6 +282,7 @@ class Game:
 
     # ---------------------------------------------------------------- 绘制
     def draw(s, target=None):
+        if s.new_q: s.r.set_quality(s.new_q); s.r.dyn = 1.; s.new_q = None; s.sc.cut = True
         tg = target or s.fbo; back = s._lerp(); sc = s.sc; e, f, fov, roll, cut = s._camera(); sc.cut = sc.cut or cut; s.cam = cam = Camera(e, f, fov, roll=roll); W, H = s.size; s.vp = perspective(fov, W / H, .08, 1400.) @ view_dir(e, f, roll=roll); s.stage.power = p = 1 - .75 * math.exp(-((s.dip - .25) / .16) ** 2) - .35 * math.exp(-((s.dip - .62) / .06) ** 2)
         sc.scan = s.stage_scan if s.mode == "talk" else None; sc.pulse = s.talk.a.mouth if s.talk and s.talk.id == "ting" else .5 + .5 * math.sin(s.t * 2) if s.mode == "ending" else 0.; s.stage.compose(sc, cam, s.t, s.sdt, s.player, s.talk); sc.rain = max(0., s.rain_k) * s.set["rain"]; sc.wet = 1. if s.rain_k > .05 else .75; sc.expo = s.set["bright"] * max(.12, p); sc.dof = (3., 1., 0., 0.); sc.fade = (0, 0, 0, 0); sc.glitch = max(0., .55 * s.hud.flash, .8 * (1 - p)); sc.wind = (.35 + .15 * math.sin(s.t * .3), .15); sc.focus = s.crowd.rig.head(s.talk.n.i) if s.talk and s.talk.mix > .5 else None
         if s.talk: z, k = s.talk.dof(e); sc.dof = (z, .28 + z * .10, 15., k); h = s.crowd.rig.head(s.talk.n.i); rr = norm(np.cross(f, (0, 1, 0))); q = 0 if s.talk.id == "ting" else k; sc.key = (h - f * 1.1 + rr * .75 + (0, .55, 0), np.array([1.02, .98, 1.10]) * .34 * q * s.key_gain())
@@ -296,9 +297,9 @@ class Game:
         c = s.cv; tg.use(); s.ctx.viewport = (0, 0, *s.size); c.begin(s.size, s.t, s.r.bl[2][0], (s.r.expo or 1.) * .12); m = s.menus
         if s.mode == "title" and s.tf > 0: c.rect(0, 0, c.W, c.H, (.008, .012, .024), s.tf)
         if s.mode == "play" and s.intro is None:
-            if not s.reader: s.hud.draw(c, 1. if m.top not in ("pause", "panel", "settings", "save", "load") else 0.)
+            if not s.reader and m.top not in ("pause", "panel", "settings", "save", "load"): s.hud.draw(c); c.alpha = 1.
             if s.reader: s._reader(c)
-        elif s.mode == "talk": k = s.talk.mix if s.talk.phase in ("enter", "exit") else 1.; k < .5 and s.hud.draw(c, 1 - k * 2); s.hud.dialog(c, s.talk, s.inp); s.talk and s.talk.phase in ("line", "choice") and s.hud._toasts(c)
+        elif s.mode == "talk": k = s.talk.mix if s.talk.phase in ("enter", "exit") else 1.; k < .5 and s.hud.draw(c, 1 - k * 2); c.alpha = 1.; s.hud.dialog(c, s.talk, s.inp); s.talk and s.talk.phase in ("line", "choice") and s.hud._toasts(c)
         elif s.mode == "ending" and s.ending: s.ending.draw(c)
         if s.mode == "play" and s.intro is not None: s._intro(c)
         if s.fade > 0: c.rect(0, 0, c.W, c.H, (0, 0, 0), s.fade)
