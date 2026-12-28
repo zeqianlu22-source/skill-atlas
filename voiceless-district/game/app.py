@@ -58,7 +58,7 @@ class Game:
     def __init__(s, ctx, size, store=None, audio=None, target=None, quality=None, seed=7, progress=lambda *_: None):
         s.ctx, s.size, s.target = ctx, tuple(size), target; s.store = store or Store(); s.set = s.store.settings; s.auto_q = quality is None and s.set["quality"] == "自动"; q = quality or ("高" if s.auto_q else s.set["quality"]); s.r = Renderer(ctx, size, q, target, progress); s.info = s.r.assets.info; s.world = World(s.info); s.seed = seed; s.nav = Nav(); s.cv = Canvas(ctx); s.story = Story()
         if audio is None: from engine.audio.audio import NullAudio; audio = NullAudio()
-        s.audio = audio; s.things = build(s.info); s.sc = Scene(); s.cam = Camera(); s.t = 0.; s.fps = 60.; s.real = 1 / 60; s.on_window = lambda k: None; s.running = True; s.want = None; s.started = False; s._sim(); s.hud = Hud(s); s.menus = Menus(s); s.to_title(False)
+        s.audio = audio; s.things = build(s.info); s.sc = Scene(); s.cam = Camera(); s.t = 0.; s.fps = 60.; s.real = 1 / 60; s.on_window = lambda k: None; s.running = True; s.started = False; s._sim(); s.hud = Hud(s); s.menus = Menus(s); s.to_title(False)
 
     # ---------------------------------------------------------------- 会话
     def _sim(s):
@@ -257,8 +257,8 @@ class Game:
         s.look_fov = math.radians(s.set["fov"]); cut = False
         if s.mode == "title": u = s.tt / 13; k = int(u) % len(s.TITLE); e, a, f, d = s.TITLE[k]; x = (u % 1) * 13; e = np.array(e) + np.array(d) * x; cut = k != getattr(s, "_tk", None); s._tk = k; s.tf = 1 - min(1, x / 1.1) * min(1, (13 - x) / 1.1); return e, norm(np.array(a) - e), math.radians(f), 0., cut
         if s.mode == "ending" and s.ending: return (*s.ending.camera(), 0., False)
-        b = s.set["bob"]; p = s.player; e, f, fov = p.eye(b), p.fwd(), 2 * math.atan(math.tan(s.look_fov / 2) * (1 + .07 * p.fov)); fov = 2 * math.atan(math.tan(fov / 2) / max(1., s.size[0] / s.size[1] / (16 / 9)) ** .0) if s.size[0] >= s.size[1] * 1.2 else fov
-        fy = 2 * math.atan(math.tan(fov / 2) * 9 / 16 * 1.0) if False else fov * .78
+        b = s.set["bob"]; p = s.player; e, f, fov = p.eye(b), p.fwd(), 2 * math.atan(math.tan(s.look_fov / 2) * (1 + .07 * p.fov))
+        fy = fov * .78
         if s.mode == "talk" and s.talk: s.view0 = getattr(s, "view0", None); e, f, fy = s.talk.camera(e, f, fy)
         return e, f, fy, p.roll(b), False
 
@@ -273,15 +273,14 @@ class Game:
     # ---------------------------------------------------------------- 绘制
     def draw(s, target=None):
         tg = target or s.fbo; back = s._lerp(); sc = s.sc; e, f, fov, roll, cut = s._camera(); sc.cut = sc.cut or cut; s.cam = cam = Camera(e, f, fov, roll=roll); W, H = s.size; s.vp = perspective(fov, W / H, .08, 1400.) @ view_dir(e, f, roll=roll); s.stage.power = p = 1 - .75 * math.exp(-((s.dip - .25) / .16) ** 2) - .35 * math.exp(-((s.dip - .62) / .06) ** 2)
-        sc.scan = s.stage_scan if s.mode == "talk" else None; sc.pulse = s.talk.a.mouth if s.talk and s.talk.id == "ting" else .5 + .5 * math.sin(s.t * 2) if s.mode == "ending" else 0.; s.stage.compose(sc, cam, s.t, s.sdt, s.player, s.talk); sc.rain = max(0., s.rain_k) * s.set["rain"]; sc.wet = 1. if s.rain_k > .05 else .75; sc.expo = s.set["bright"] * max(.12, p); sc.dof = (3., 1., 0., 0.); sc.fade = (0, 0, 0, 0); sc.glitch = max(0., .55 * s.hud.flash, .8 * (1 - p)); sc.wind = (.35 + .15 * math.sin(s.t * .3), .15)
-        if s.talk: z, k = s.talk.dof(e); sc.dof = (z, .28 + z * .10, 15., k); h = s.crowd.rig.head(s.talk.n.i); rr = norm(np.cross(f, (0, 1, 0))); q = 0 if s.talk.id == "ting" else k; sc.key = (h - f * 1.1 + rr * .75 + (0, .55, 0), np.array([1.05, .98, 1.08]) * q * s.key_gain())
+        sc.scan = s.stage_scan if s.mode == "talk" else None; sc.pulse = s.talk.a.mouth if s.talk and s.talk.id == "ting" else .5 + .5 * math.sin(s.t * 2) if s.mode == "ending" else 0.; s.stage.compose(sc, cam, s.t, s.sdt, s.player, s.talk); sc.rain = max(0., s.rain_k) * s.set["rain"]; sc.wet = 1. if s.rain_k > .05 else .75; sc.expo = s.set["bright"] * max(.12, p); sc.dof = (3., 1., 0., 0.); sc.fade = (0, 0, 0, 0); sc.glitch = max(0., .55 * s.hud.flash, .8 * (1 - p)); sc.wind = (.35 + .15 * math.sin(s.t * .3), .15); sc.focus = s.crowd.rig.head(s.talk.n.i) if s.talk and s.talk.mix > .5 else None
+        if s.talk: z, k = s.talk.dof(e); sc.dof = (z, .28 + z * .10, 15., k); h = s.crowd.rig.head(s.talk.n.i); rr = norm(np.cross(f, (0, 1, 0))); q = 0 if s.talk.id == "ting" else k; sc.key = (h - f * 1.1 + rr * .75 + (0, .55, 0), np.array([1.02, .98, 1.10]) * .34 * q * s.key_gain())
         s.r.render(cam, sc, tg); sc.cut = False; back()
-        if s.want: s.want = None if s.want is True else s.want
-        s._grab = tg; s._ui(tg)
+        s._ui(tg)
 
     def key_gain(s):
-        """对话补光随环境亮度自适应，暗处略强、亮处几乎不可见"""
-        return .55 / max(.35, min(2.2, (s.r.expo or 1.) ** -1 * 1.4))
+        """对话补光随环境亮度自适应；现场光颜色越单一，中性补光越强，保证五官可读"""
+        c = np.maximum(s.stage._light_at(s.crowd.rig.head(s.talk.n.i)), 1e-3); return (.55 + 1.9 * (1 - c.min() / c.max()) ** 2) / max(.35, min(2.2, 1.4 / (s.r.expo or 1.)))
 
     def _ui(s, tg):
         c = s.cv; tg.use(); s.ctx.viewport = (0, 0, *s.size); c.begin(s.size, s.t, s.r.bl[2][0], (s.r.expo or 1.) * .12); m = s.menus

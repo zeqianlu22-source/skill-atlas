@@ -2,7 +2,7 @@
 in vec2 uv; layout(location=0) out vec4 o;
 uniform sampler2D tG0, tG1, tG2, tDepth, tAO, tMirror, tLights, tNoise; uniform usampler2D tTiles;
 uniform sampler3D tGR, tGG, tGB, tFR, tFG, tFB; uniform sampler2DShadow tMoonS, tMoonD, tSpotS, tSpotD; uniform sampler2D tProbe;
-uniform mat4 uSpotVP[6]; uniform vec4 uProbePos[48]; uniform vec4 uTile; uniform vec4 uSkyA, uSkyB; uniform int uPcf; uniform vec4 uKey, uKeyCol;
+uniform mat4 uSpotVP[6]; uniform vec4 uProbePos[48]; uniform vec4 uTile; uniform vec4 uSkyA, uSkyB; uniform int uPcf; uniform vec4 uKey, uKeyCol; uniform float uExpo;
 
 float pcf(sampler2DShadow s, vec3 c, float r){ if (uPcf <= 1) return texture(s, c); vec2 px = r/vec2(textureSize(s,0)); float a = ign(gl_FragCoord.xy + 2.7*mod(uMirror.z,8.))*6.2832; mat2 m = mat2(cos(a),sin(a),-sin(a),cos(a)); float t = 0.;
     const vec2 k[6] = vec2[](vec2(-.61,.08),vec2(.33,-.72),vec2(.78,.31),vec2(-.24,.82),vec2(-.45,-.71),vec2(.12,.11)); for (int i=0;i<uPcf;i++) t += texture(s, vec3(c.xy + m*k[i]*px, c.z)); return t/float(uPcf); }
@@ -53,6 +53,8 @@ void main(){
     }
     spec += pr*eb*occ*uFog.w; if (cloth) spec += dif*pow(1.-nv,3.)*.10; if (coat) spec += probeRefl(P,R,.04)*F_S(vec3(.04),nv)*uFog.w;
     if (hair){ vec3 T = normalize(cross(N, vec3(1,0,.2))); spec += gi*pow(1.-nv,2.)*.25; }
+    if (fl > .2) dif = mix(dif, vec3(luma(dif))*vec3(1.04,1.,.97), skin ? .30 : .15);                    // 人物在单色霓虹下保留少量本色
+    if (skin){ float q = luma(dif)*PI*uExpo; if (q > .38){ float n = .38+(q-.38)/(1.+(q-.38)*1.35); dif *= n/q; sss *= n/q; } }      // 皮肤高光软膝，避免强光下面部过曝
     dif *= mix(1., ao.x, .92); vec3 multi = mix(vec3(ao.x), vec3(1.), alb*.5); L += df*(dif*PI*multi/max(ao.x,.2)*mix(ao.x,1.,.08) + sss*PI*(skin?1.:0.)) + spec;
     o = vec4(min(L, vec3(80.)), 1.);
 }

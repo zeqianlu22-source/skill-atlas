@@ -64,4 +64,4 @@ class Actor:
         m = s.mouth * s.talk; tt = s.t * 9.3; wide = .5 + .5 * math.sin(tt * .83 + s.sd * 9); tg[MI["open"]] += m * .62; tg[MI["ooh"]] += m * .45 * (1 - wide); tg[MI["eeh"]] += m * .40 * wide; s.blink -= dt; b = 0.
         if s.blink < .16: b = math.sin(max(s.blink, 0) / .16 * math.pi) if s.blink > 0 else 0.
         if s.blink <= 0: s.blink = 1.6 + 3.8 * ((s.t * 7.13 + s.sd) % 1.)
-        k = 1 - np.exp(-dt * np.array([40, 40, 26, 7, 7, 8, 8, 24, 24, 8.])); s.face += (tg - s.face) * k; f = s.face.copy(); f[0] = max(f[0], b); f[1] = max(f[1], b); r.morph[i] = np.clip(f, 0, 1)
+        k = 1 - np.exp(-dt * np.array([40, 40, 26, 7, 7, 8, 8, 24, 24, 8.])); s.face += (tg - s.face) * k; f = s.face.copy(); f[0] = max(f[0], b); f[1] = max(f[1], b); f[2] = min(f[2], .60 - .30 * f[3]); r.morph[i] = np.clip(f, 0, 1)   # 笑着说话时少张口，舌头不外露

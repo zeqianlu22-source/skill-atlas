@@ -158,7 +158,7 @@ def r_bar(b, u0, u1, dep, h, r):
     b.light((u1 - .7, 1.9, -3.2), CY, 7, 5); b.light((u1 - .7, 1.9, -6.2), MG, 7, 5); spot(b, "bar_tender", (u1 - 1.05, 0, -4.4), -np.pi / 2, "work")
     # 小舞台与萨克斯手
     b.bbox((u0 + .6, 0, -dep + .3), (u0 + 4.2, .28, -dep + 2.6), "wood", (.2, .13, .11), .03, solid=True); b.box((u0 + .6, .12, -dep + 2.601), (u0 + 4.2, .16, -dep + 2.615), "glow", MG, a=.5); b.cyl((u0 + 3.6, .28, -dep + 2.2), (u0 + 3.6, 1.65, -dep + 2.2), .012, "metal", (.4, .4, .4), 8); b.lathe([(0, .10), (.035, .07), (.035, 0), (.015, -.05), (0, -.05)], (u0 + 3.6, 1.68, -dep + 2.22), "metal", (.5, .5, .52), 14, (0, .4, 1))
-    spot(b, "bar_stage", (u0 + 2.4, .28, -dep + 1.5), 0.2, "work"); b.light((u0 + 2.4, 3.2, -dep + 2.6), "#ff60d0", 26, 8, 1, (0, -1, -.45), (np.cos(np.radians(34)), np.cos(np.radians(14)))); sign_flat(b, "h_music", u0 + 2.4, 2.75, -dep, .62, light=.9)
+    spot(b, "bar_stage", (u0 + 2.4, .28, -dep + 1.5), 0.2, "work"); b.light((u0 + 2.4, 3.2, -dep + 2.6), "#ffc8ec", 11, 8, 1, (0, -1, -.45), (np.cos(np.radians(34)), np.cos(np.radians(14)))); sign_flat(b, "h_music", u0 + 2.4, 2.75, -dep, .62, light=.9)
     for i, (x, z) in enumerate(((u0 + 1.7, -3.0), (u0 + 4.3, -4.0), (u0 + 7.6, -5.8))):
         b.push((x, 0, z)); table(b, .8, .74, (.05, .05, .055)); b.lathe([(.03, 0), (.04, .02), (.04, .10), (0, .10)], (0, .74, 0), "glow", AM, 10, a=.35); b.light((0, 1.1, 0), AM, 2.2, 3.5); b.stack.pop()
         for k, (dx, a) in enumerate(((-.75, np.pi / 2), (.75, -np.pi / 2))): b.push((x + dx, 0, z)); stool(b, (.12, .02, .03), .48); b.stack.pop(); spot(b, f"bar_table{i}{'ab'[k]}", (x + dx, 0, z), a, "sit", .48)

@@ -30,7 +30,7 @@ class CharDraw:
 
 class Scene:
     """每帧由游戏层填写的动态内容"""
-    def __init__(s): s.chars, s.models, s.lights, s.sprites, s.holos, s.lines = [], [], [], [], [], []; s.time = 0.; s.dt = 1 / 60; s.rain = 1.; s.wet = 1.; s.wind = (.35, .15); s.dof = (3., 1., 0., 0.); s.key = None; s.fade = (0, 0, 0, 0); s.glitch = 0.; s.cut = False; s.expo = 1.; s.fog = 1.
+    def __init__(s): s.chars, s.models, s.lights, s.sprites, s.holos, s.lines = [], [], [], [], [], []; s.time = 0.; s.dt = 1 / 60; s.rain = 1.; s.wet = 1.; s.wind = (.35, .15); s.dof = (3., 1., 0., 0.); s.key = None; s.focus = None; s.scan = None; s.pulse = 0.; s.fade = (0, 0, 0, 0); s.glitch = 0.; s.cut = False; s.expo = 1.; s.fog = 1.
 
 
 class Renderer:
@@ -58,7 +58,7 @@ class Renderer:
         def tex(sz, c=4, d="f2", f=moderngl.LINEAR): t = ctx.texture(sz, c, dtype=d); t.filter = (f, f); t.repeat_x = t.repeat_y = False; own.append(t); return t
         def fbo(ts, dep=None): f = ctx.framebuffer(ts, dep); own.append(f); return f
         s.g0, s.g1, s.g2 = tex(r, d="f1", f=moderngl.NEAREST), tex(r, f=moderngl.NEAREST), tex(r, f=moderngl.NEAREST); s.depth = ctx.depth_texture(r); s.depth.compare_func = ""; s.depth.filter = (moderngl.NEAREST, moderngl.NEAREST); s.depth.repeat_x = s.depth.repeat_y = False; own.append(s.depth); s.gb = fbo([s.g0, s.g1, s.g2], s.depth)
-        h = (r[0] // 2, r[1] // 2); s.ao, s.ao2 = tex(h, d="f1"), tex(h, d="f1"); s.aof, s.ao2f = fbo([s.ao]), fbo([s.ao2]); s.hdr, s.hdr2 = tex(r), tex(r); s.hdrf, s.hdr2f = fbo([s.hdr]), fbo([s.hdr2]); s.hist = [tex(r), tex(r)]; s.histf = [fbo([t]) for t in s.hist]
+        h = (r[0] // 2, r[1] // 2); s.ao, s.ao2 = tex(h, d="f1"), tex(h, d="f1"); s.aof, s.ao2f = fbo([s.ao]), fbo([s.ao2]); s.hdr, s.hdr2 = tex(r), tex(r); s.hdrf, s.hdr2f = fbo([s.hdr]), fbo([s.hdr2]); hd = ctx.depth_renderbuffer(r); own.append(hd); s.holof = fbo([s.hdr], hd); s.hist = [tex(r), tex(r)]; s.histf = [fbo([t]) for t in s.hist]
         v = (r[0] // s.q["fogdiv"], r[1] // s.q["fogdiv"]); s.vol = tex(v); s.volf = fbo([s.vol]); m = (int(r[0] * s.q["mirror"]), int(r[1] * s.q["mirror"])); s.mir = tex(m); s.mir.build_mipmaps(max_level=5); s.mir.filter = (moderngl.LINEAR_MIPMAP_LINEAR, moderngl.LINEAR); d = ctx.depth_renderbuffer(m); own.append(d); s.mirf = fbo([s.mir], d)
         s.bl = []; b = r
         for _ in range(s.q["bloom"]): b = (max(b[0] // 2, 2), max(b[1] // 2, 2)); t = tex(b); s.bl.append((t, fbo([t])))
@@ -143,7 +143,7 @@ class Renderer:
         if sc.cut: s.prev = None
         s._lights(cam, sc, VP0, V, P0); s._bones(sc); under = cam.eye[1] < -.6; my = -3.6 if under else (.15 if s._on_pave(cam.eye) else 0.); my = -3.6 if under else 0.
         # 按所在位置的辐照度平滑曝光
-        e = s._irr(cam.eye + cam.fwd * 5) * .5 + s._irr(cam.eye + cam.fwd * 1.5) * .3 + s._irr(cam.eye) * .2; te = np.clip(.42 / (e + .10), .75, 3.4); s.expo = te if s.expo is None or sc.cut else s.expo + (te - s.expo) * (1 - math.exp(-sc.dt * 1.6))
+        e = s._irr(cam.eye + cam.fwd * 5) * .5 + s._irr(cam.eye + cam.fwd * 1.5) * .3 + s._irr(cam.eye) * .2; e = e if sc.focus is None else e * .35 + s._irr(sc.focus) * .65; te = np.clip(.42 / (e + .10), .42, 3.2); s.expo = te if s.expo is None or sc.cut else s.expo + (te - s.expo) * (1 - math.exp(-sc.dt * 1.6))
         def ubo(buf, eye, VPm, mirror, Pm=P): buf.write(np.concatenate([V.T.ravel(), Pm.T.ravel(), VPm.T.ravel(), np.linalg.inv(VPm).T.ravel(), (VP0 if s.prev is None else s.prev).T.ravel(), s.moon_vp.T.ravel(), [*eye, sc.time % 3600.], [W, H, 1 / W, 1 / H], [sc.rain, sc.wet, cam.near, cam.far], [*s.moon_dir, 0], [.20, .27, .46, 1], [.0135 * sc.fog, .055, .55, 1.0], [*a.gi_lo, 0], [*a.gi_sz, 0], a.hm_box, [my, mirror, s.frame % 1024, sc.expo], [*sc.wind, 0, 0]]).astype("f4").tobytes())
         s._shadows(cam, sc); ubo(s.ubo, cam.eye, VP, 0.); M = np.diag([1., -1, 1, 1]); M[1, 3] = 2 * my; me = cam.eye.copy(); me[1] = 2 * my - me[1]; ubo(s.ubo2, me, VP @ M, 1.)
         # 镜面场景（地面倒影）
@@ -157,15 +157,13 @@ class Renderer:
         if q["ao"]: s.p["ao"].set(uTaps=q["ao"]); s._pass("ao", s.aof, tDepth=s.depth, tG1=s.g1); s._pass("blur", s.ao2f, tSrc=s.ao, tDepth=s.depth)
         else: s.ao2f.clear(1., 1., 1., 1.)
         # 光照
-        key, kc = ((*map(float, sc.key[0]), 6.), (*map(float, sc.key[1]), 1.)) if sc.key else ((0., 0., 0., 1.), (0., 0., 0., 0.)); svp = np.stack([m.T for m in s.spot_vp]).astype("f4").tobytes(); L = s.p["light"]; L.u["uSpotVP"].write(svp); L.set(uTile=(W / TW, H / TH, float(TL), 0.), uSkyA=(.052, .030, .058, 0.), uSkyB=(.010, .013, .026, 0.), uPcf=q["pcf"], uKey=key, uKeyCol=kc, uProbePos=a.probe_pos, uProbeGrid=a.probe_grid)
+        key, kc = ((*map(float, sc.key[0]), 6.), (*map(float, sc.key[1]), 1.)) if sc.key else ((0., 0., 0., 1.), (0., 0., 0., 0.)); svp = np.stack([m.T for m in s.spot_vp]).astype("f4").tobytes(); L = s.p["light"]; L.u["uSpotVP"].write(svp); L.set(uExpo=float(s.expo * sc.expo), uTile=(W / TW, H / TH, float(TL), 0.), uSkyA=(.052, .030, .058, 0.), uSkyB=(.010, .013, .026, 0.), uPcf=q["pcf"], uKey=key, uKeyCol=kc, uProbePos=a.probe_pos, uProbeGrid=a.probe_grid)
         sh = dict(tSpotS=s.ps, tSpotD=s.pd); fu = dict(tFR=a.full[0], tFG=a.full[1], tFB=a.full[2]); s._pass("light", s.hdr2f, tG0=s.g0, tG1=s.g1, tG2=s.g2, tDepth=s.depth, tAO=s.ao2, tMirror=s.mir, tLights=s.ltex, tNoise=a.noise, tTiles=s.ttex, tGR=a.gi[0], tGG=a.gi[1], tGB=a.gi[2], tMoonS=s.ms, tMoonD=s.md, tProbe=a.probe, tProbeIdx=a.probe_idx, **sh, **fu)
         p = s.p["vol"]; p.u["uSpotVP"].write(svp); p.set(uSteps=q["fog"], uBeams=s.beams, uNBeam=s.nbeam); s._pass("vol", s.volf, tDepth=s.depth, tLights=s.ltex, tNoise=a.noise, **sh, **fu); s._pass("comp", s.hdrf, tHdr=s.hdr2, tVol=s.vol, tDepth=s.depth)
         # 全息、粒子、雨（加法/预乘混合，着色器内做深度比较）
         ctx.enable_only(moderngl.BLEND); ctx.blend_func = moderngl.ONE, moderngl.ONE_MINUS_SRC_ALPHA
-        if sc.holos:
-            ctx.blend_func = moderngl.ONE, moderngl.ONE; p = s.p["holo"].set(uProjView=VP).tex(tBones=s.btex, tHi=a.hi, tLo=a.lo, tDepth=s.depth)
-            for k, (c, col, hs) in enumerate(sc.holos): p.set(uInst=len(sc.chars) + k, uRoot=(*map(float, c.root), 0.), uHolo=(*map(float, col), 1. / hs)); p.u["uMorph"].write(np.asarray(c.morph if c.morph is not None else np.zeros(10), "f4").tobytes()); c.mesh.draw(p, c.lod)
-            ctx.blend_func = moderngl.ONE, moderngl.ONE_MINUS_SRC_ALPHA
+        post = q["dof"] and sc.dof[3] > .01                      # 开景深时全息体留到景深之后再画，保持对焦
+        if sc.holos and not post: s._holos(sc, VP)
         if len(sc.sprites):
             d = np.asarray(sc.sprites, "f4").reshape(-1, 12); d = d[np.argsort(-((d[:, :3] - cam.eye) @ cam.fwd))][:1024]; s.sbuf.write(d.tobytes()); s.p["sprite"].tex(tDepth=s.depth, tNoise=a.noise); s.svao.render(moderngl.TRIANGLE_STRIP, vertices=4, instances=len(d))
         if len(sc.lines): d = np.asarray(sc.lines, "f4").reshape(-1, 7)[:8192]; s.lbuf.write(d.tobytes()); s.p["line"].tex(tDepth=s.depth); s.lvao.render(moderngl.LINES, vertices=len(d))
@@ -175,13 +173,23 @@ class Renderer:
         cur = s.hdr; ctx.blend_func = moderngl.ONE, moderngl.ZERO
         if q["taa"]: i = s.frame % 2; s.p["taa"].set(uTaa=(.10, 0. if s.prev is None else 1., 0., 0.)); s._pass("taa", s.histf[i], tCur=s.hdr, tHist=s.hist[1 - i], tDepth=s.depth); cur = s.hist[i]
         s.prev = VP0
-        if q["dof"] and sc.dof[3] > .01: s.p["dof"].set(uDof=tuple(map(float, sc.dof))); s._pass("dof", s.hdr2f, tHdr=cur, tDepth=s.depth); cur = s.hdr2
+        if q["dof"] and sc.dof[3] > .01: s.p["dof"].set(uDof=tuple(map(float, sc.dof))); s.p["dof"].set(uPass=0.); s._pass("dof", s.hdr2f, tHdr=cur, tDepth=s.depth); s.p["dof"].set(uPass=1.); s._pass("dof", s.hdrf, tHdr=s.hdr2, tDepth=s.depth); cur = s.hdr
+        if sc.holos and post: s._holos(sc, VP0)
         # Bloom
         src, sz = cur, (W, H)
         for k, (t, f) in enumerate(s.bl): s.p["down"].set(uThr=(.9 / s.expo if k == 0 else 0., 26., 0., 0.), uPx=(1 / sz[0], 1 / sz[1]), uLod=0.); s._pass("down", f, tSrc=src); src, sz = t, t.size
         ctx.blend_func = moderngl.ONE, moderngl.ONE
         for k in range(len(s.bl) - 2, -1, -1): s.p["up"].set(uPx=(1 / s.bl[k + 1][0].size[0], 1 / s.bl[k + 1][0].size[1]), uK=.86); s._pass("up", s.bl[k][1], True, tSrc=s.bl[k + 1][0])
         ctx.blend_func = moderngl.ONE, moderngl.ZERO; tg = target or s.target; s.p["final"].set(uExp=(s.expo * sc.expo, 0., 0., 0.), uFx=(.010, .085, 1., float(sc.glitch)), uFade=tuple(map(float, sc.fade)), uGrade=(1.10, 1., .30, .32)); s._pass("final", tg, tHdr=cur, tBloom=s.bl[0][0], tNoise=a.noise); s.stats["tris"] = a.city.tris; ctx.blend_func = moderngl.SRC_ALPHA, moderngl.ONE_MINUS_SRC_ALPHA
+
+    def _holos(s, sc, vp):
+        """全息人物：先写独立深度只留最前表面，再加法叠加"""
+        ctx, a = s.ctx, s.assets; s.holof.use(); ctx.enable_only(moderngl.DEPTH_TEST | moderngl.BLEND); s.holof.color_mask = (False,) * 4; s.holof.use(); s.holof.clear(depth=1.)
+        p = s.p["holo"].set(uProjView=vp).tex(tBones=s.btex, tHi=a.hi, tLo=a.lo, tDepth=s.depth)
+        for on in (False, True):
+            s.holof.color_mask = (on,) * 4; s.holof.use(); ctx.blend_func = moderngl.ONE, moderngl.ONE; ctx.depth_func = "<="
+            for k, (c, col, hs) in enumerate(sc.holos): p.set(uInst=len(sc.chars) + k, uRoot=(*map(float, c.root), 0.), uHolo=(*map(float, col), 1. / hs)); p.u["uMorph"].write(np.asarray(c.morph if c.morph is not None else np.zeros(10), "f4").tobytes()); c.mesh.draw(p, c.lod)
+        ctx.depth_func = "<"; s.hdrf.use(); ctx.enable_only(moderngl.BLEND); ctx.blend_func = moderngl.ONE, moderngl.ONE_MINUS_SRC_ALPHA
 
     def _on_pave(s, e): return False
 

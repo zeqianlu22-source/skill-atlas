@@ -70,7 +70,7 @@ class Crowd:
     # ---------------------------------------------------------------- 主循环
     def update(s, dt, pl=None, pv=None, talking=None):
         """pl: 玩家位置(3) ；pv: 玩家速度(2)"""
-        s.t += dt; r = s.rig; s.events.clear(); s.player = pl; yaw0 = r.yaw.copy(); W = [n for n in s.n if n.state == "walk"]
+        s.t += dt; r = s.rig; s.events.clear(); s.player = pl; s.pvel = np.zeros(2) if pv is None else np.asarray(pv, float); yaw0 = r.yaw.copy(); W = [n for n in s.n if n.state == "walk"]
         for n in s.n:
             a = s.act[n.i]; near = 1e9 if pl is None else math.dist(pl, r.pos[n.i]); n.near = near; getattr(s, "_" + n.state)(n, a, dt); s._gaze(n, a, dt, pl, near)
         s._separate(dt, W, pl); g = s.w.ground(r.pos, .5); r.pos[:, 1] = np.where(s.free, g, r.pos[:, 1]); m = r.pos[:, 1] < -50; r.pos[m, 1] = .15
