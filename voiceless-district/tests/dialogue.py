@@ -137,6 +137,7 @@ for c in sorted(CAST)[part::parts]:
     cover[c] = (full - len(todo), full)
     print(f"{CAST[c]['name']:<8s} 分支 {full - len(todo)}/{full}", sorted(todo) or "", flush=True)
 a, b = map(sum, zip(*cover.values()))
+print("动作：" + " ".join(sorted(gests - {None, ""})))
 print(
     f"合计 {len(cover)} 人 对话 {talks} 次 台词 {lines} 句 分支 {a}/{b} 用到的动作 {len(gests - {None, ''})} 种；问题 {len(bad)}"
 )

@@ -331,7 +331,7 @@ class Stage:
         self.vglow *= math.exp(-dt * 1.4)
 
     def _shard(self, sc, cam, t, dt):
-        """获得声片：芯片在镜头前展开成声波环"""
+        """获得声片：芯片在画面右侧空处展开成声波环，不压住正在说话的人"""
         f = self.shard_fx
         f["t"] += dt
         u = f["t"] / f["d"]
@@ -340,24 +340,23 @@ class Stage:
             return
         e = min(1, u * 6) * min(1, (1 - u) * 4)
         r, up = basis(cam.fwd)
-        o = cam.eye + cam.fwd * 1.15 + up * (-0.02 + 0.02 * math.sin(t * 1.5)) - r * 0.0
-        k = 0.085
+        w = 1.15 * math.tan(cam.fov / 2) * 1.78  # 该距离处画面的半宽
+        o = cam.eye + cam.fwd * 1.15 + up * 0.02 * w * math.sin(t * 1.5) + r * 0.27 * w
         a = t * 1.6
         M = trs(
             o,
-            R=np.stack([r * math.cos(a) + cam.fwd * math.sin(a), up, cam.fwd * math.cos(a) - r * math.sin(a)], 1)
-            * (k / 0.05 * 0.6 * e),
+            R=np.stack([r * math.cos(a) + cam.fwd * math.sin(a), up, cam.fwd * math.cos(a) - r * math.sin(a)], 1) * (1.6 * w * e),
         )
         sc.models.append(("chip", M, (0.05, 0.08, 0.1), (0.2, 0.9, 1.0)))
-        sc.sprites.append([*o, 0.30 * e, *(CY * 0.5), 1.0, 0, 0, 0.7 * e, 1.0])
+        sc.sprites.append([*o, 0.36 * w * e, *(CY * 0.5), 1.0, 0, 0, 0.7 * e, 1.0])
         lv = f.get("lv", 0.5)
         for j in range(3):
-            R = (0.13 + 0.035 * j) * (1 + 0.10 * math.sin(t * 3 + j))
-            c = (CY, MG, CY)[j]
+            R = (0.13 + 0.035 * j) * w * (1 + 0.10 * math.sin(t * 3 + j))
+            c = np.array((CY, MG, CY)[j]) * 5
             for i in range(60):
                 g = lambda i: (
                     lambda b: o
                     + (r * math.cos(b) + up * math.sin(b))
-                    * (R + 0.018 * (0.2 + lv) * math.sin(b * (7 + 4 * j) + t * (6 - 3 * j)))
+                    * (R + 0.018 * w * (0.2 + lv) * math.sin(b * (7 + 4 * j) + t * (6 - 3 * j)))
                 )(i / 60 * 6.28318)
                 sc.lines += [[*g(i), *c, 0.8 * e], [*g(i + 1), *c, 0.8 * e]]

@@ -744,8 +744,9 @@ class Menus:
         ins = lambda X, Y: 74 < X < 54 + mw and y + 10 < Y < y + H - 10
         for a, zx0, zz0, zx1, zz1 in g.info["zones"]:
             X, Y = T(((zx0 + zx1) / 2, (zz0 + zz1) / 2))
-            ins(X, Y) and c.text(X, Y, a, 17, CYAN, 0.9, "b", 0.5)
-        for t, q in (("弥音大道", (0, 88)), ("哑巷", (-46, 30)), ("静水横街", (62, 0)), ("旧高架", (0, -79))):
+            al = 1.0 if zx0 + zx1 < -100 else 0.0 if zx0 + zx1 < -60 else 0.5  # 哑巷两侧的店名往外排，互不重叠
+            ins(X, Y) and c.text(X, Y, a, 17, CYAN, 0.9, "b", al)
+        for t, q in (("弥音大道", (0, 88)), ("哑巷", (-46, 58)), ("静水横街", (62, 0)), ("旧高架", (0, -79))):
             X, Y = T(q)
             ins(X, Y) and c.text(X, Y, t, 18, WHITE, 0.75, "b", 0.5)
         for a, b in zip(g.hud.route, g.hud.route[1:]):

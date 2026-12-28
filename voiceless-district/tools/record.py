@@ -13,6 +13,7 @@ from game.app import Game, Inp, Store, city_sounds
 from engine.audio.audio import Audio, SoftMix
 from game.app import norm
 from game.app import CYAN, YEL, WHITE
+from tools.screenshots import fill
 
 OUT = os.path.join(ROOT, "out", "rec")
 CUT = object()  # 产出 CUT：推进一步模拟但不录（剪辑点）
@@ -368,8 +369,6 @@ def ui(g, P):
     yield from wait(14)
     yield key("up")
     yield from wait(12)
-    if g.menus.sel_name() if hasattr(g.menus, "sel_name") else False:
-        pass
     g.new_game()
     yield from wait(60)
     g.intro = None
@@ -377,8 +376,9 @@ def ui(g, P):
     yield from wait(20)
     yield from P.to(-46.6, -20.0)
     yield from P.hold(20, -0.9, 0.0)
-    for i in (1, 2, 3, 5):
-        g.story.apply([f"shard:{i}"], "lin_apo")
+    fill(g)  # 按剧情规则随机走完一部分选项，档案各页才有内容可看
+    g.story.events.clear()
+    g.story.apply([f"shard:{next(i for i in range(1, 13) if i not in g.story.d['shards'])}"], "lin_apo")
     g._story_events()
     yield from wait(100)
     yield key("tab")

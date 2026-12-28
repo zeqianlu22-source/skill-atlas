@@ -13,7 +13,7 @@ from tools.build_portraits import stand
 
 # 街景机位：x, y, z, 朝向, 俯仰, 先等待的秒数
 VIEWS = {
-    "01_弥音大道": (-9.2, 0.15, 24, 0.16, 0.10, 3),
+    "01_弥音大道": (9.3, 0.15, -17, -0.14, 0.11, 3),
     "02_路口": (3.2, 0, 13.5, -0.18, 0.07, 6),
     "03_哑巷": (-46.2, 0.15, -7.5, -0.12, 0.07, 2),
     "04_回声广场": (20, 0.15, 20, 1.9, 0.12, 4),
@@ -25,7 +25,7 @@ VIEWS = {
 }
 TALKS = {
     "10_对话_苏芮扫描": ("surui", 60),
-    "11_对话_娜娜义肢": ("nana", 70),
+    "11_对话_娜娜": ("nana", 70),
     "12_对话_维克多选项": ("victor", -1),
     "13_对话_雷娜": ("reina", -1),
     "13b_对话_沈默": ("shen_mo", -1),
@@ -40,7 +40,7 @@ def fill(g):
     for c in list(st.S)[:22]:
         st.d["met"].append(c)
         nid = st.entry(c)
-        for _ in range(40):
+        for _ in range(14):
             nd = st.S[c][nid]
             st.apply(nd.eff, c)
             for l in nd.lines:
@@ -48,7 +48,7 @@ def fill(g):
                 st.d["log"].append([c, l.who, l.text])
             o = st.options(c, nid)
             if o:
-                q = r.choice(o)
+                q = r.choice([x for x in o if x.to != "bye" and not st.is_read(x)] or o)
                 st.choose(c, q)
                 st.d["log"].append([c, "me", q.text])
                 nid = q.to

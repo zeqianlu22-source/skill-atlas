@@ -287,6 +287,8 @@ class Hud:
         a = -yaw
         c.text(cx + math.sin(a) * (lim - 2), cy - math.cos(a) * (lim - 2) + 7, "N", 18, YEL, 1, "o", 0.5)
         Y = y + S + 32
+        c.rect(x - 90, Y - 28, 80, 62, DARK, 0, DARK, 0.62, True)
+        c.rect(x - 10, Y - 28, S + 50, 62, DARK, 0.62)
         c.text(x + S, Y, self.area or "", 26, WHITE, 1, "b", 1.0)
         c.text(x + S, Y + 24, AREAS.get(self.area, ""), 15, CYAN, 0.8, "o", 1.0, 1.2)
         c.text(x, Y, g.clock_text(), 25, YEL, 1, "o")
@@ -314,10 +316,11 @@ class Hud:
         x, y = 44, 54
         main = typ == "主线"
         col = YEL if main else CYAN
+        o = st[v] or "继续打听"
+        c.rect(0, 0, 470, 168 + 31 * (len(c.wrap(o, 20, 360)) - 1), DARK, 0.55, DARK, 0, True)  # 衬底：背后是亮招牌时也看得清
         c.rect(x - 14, y - 18, 3, 74, col, 1.0)
         c.text(x, y, f"{typ} // {'MAIN' if main else 'SIDE'}", 17, col, 1, "b", sp=1.0)
         c.text(x, y + 32, n, 29, WHITE, 1, "b")
-        o = st[v] or "继续打听"
         yy = c.para(x, y + 63, o, 20, 360, WHITE, 0.86)
         t = g.track_pos()
         if t is not None:
