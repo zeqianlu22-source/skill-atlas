@@ -1,0 +1,351 @@
+== sua
+:start
+point.calm| 躺那儿，袖子撸起来。……不是预约的？那坐这儿，看也行，别碰墨。
+-> hub
+:again
+nod.smile| 又来看？你该纹一个了，看久了会痒。
+-> hub
+:hub
+-.calm| 针在换，说吧。
+> 你把声纹纹在皮肤上？ -> print
+> 你身上那一条，是谁的？ -> shard {!shard6}
+> 如果给我纹，纹什么好？ -> mine
+> 走了，不打扰。 -> bye
+:print
+arm_l.calm| 声音是一条线，有高有低。弥音能登记芯片，能登记档案，登记不了皮。
+count.smile| 最长的一条绕了后背两圈，是个老头骂儿子，骂了十一分钟。儿子来纹的。
+! clue:skin_print trust:+1
+-> hub
+:shard
+lookaway.sad| 肋骨这条？我姐的朋友唱的。她说，要是哪天芯片都被收走，就把你剥了，还能放一遍。她说话就这样。
+think.calm| 要读它，得贴着皮扫，扫的时候我得憋气，一口气二十秒。
+> 我数着，你憋。 -> sh_a [trust:+2]
+> 太疼就算了。 -> sh_b [trust:+1]
+:sh_a
+closed.stern| 开始。……
+*| 你数到二十。采声器的针跳起来，沿着她肋骨上的光，走完一整句歌。
+-> sh_c
+:sh_b
+laugh.smile| 疼的是纹的时候，不是给人看的时候。来吧，别婆婆妈妈。
+-> sh_c
+:sh_c
+! shard:6 +shard6 trust:+1
+*| “我留的门，还缺一次叩问。”因为隔着一层心跳，每个字都比原来重一点。
+-> hub
+:mine
+scan.calm| 你？手腕内侧，一厘米，一条平的线。
+> 平的线是什么？ -> mine_a
+> 为什么是手腕？ -> mine_b
+:mine_a
+smile.smile| 是你听别人说话的时候。全城就你这条最难纹，手不能抖。
+! clue:flat_line trust:+1
+-> hub
+:mine_b
+device.calm| 因为你老看表。怕赶不上什么的人，都看那儿。
+-> hub
+:bye
+wave.calm| 出门左转有消肿药，不是给你的，是给下一个。
+end
+
+== huige
+:start
+whisper.calm| 低头走，别停。……停也行，靠柱子，摄像头拍不到这一块。
+device.calm| 磁带、黑胶、答录机，都没登记过。听一次五十，买断另谈。
+-> hub
+:again
+nod.calm| 你又没见过我了？很好。
+-> hub
+:hub
+-.calm| 说快点，头顶是马路，声音会往上走。
+> 有沈听的带子吗？ -> shard {!shard5}
+> 你为什么倒卖这些？ -> why
+> 霍小雨从你这儿买过东西？ -> rain {xun_ask}
+> 我没来过。 -> bye
+:shard
+count.calm| 有一盘。答录机里拆的，她给谁留的言，没说完。这盘我不卖。
+> 那你要什么？ -> sh_a
+> 你是那个没接电话的人。 -> sh_b [trust:+2]
+:sh_a
+think.calm| 要一句实话。你听完，会删吗？
+我| 不会。我会让它响。
+give.calm| ……行，拿走。
+-> sh_c
+:sh_b
+facepalm.sad| ……你猜的？
+lookaway.sad| 那晚我在进货，手机在兜里震，我想着等会儿回。后来就没有“等会儿”了。七年，我到处收答录机，想看看别人是不是也这样。
+give.sad| 拿走吧。放在我这儿，它只会一直占线。
+! clue:missed_call
+-> sh_c
+:sh_c
+! shard:5 +shard5 trust:+1
+*| “你说的晚安，还欠一个尾音。”然后是嘟——嘟——的忙音。
+-> hub
+:why
+shrug.calm| 弥音说没登记的就是噪音。我觉得噪音比较诚实。
+smile.smile| 最抢手的你猜是什么？不是明星，是别人家做饭的声音。
+! clue:kitchen_tape trust:+1
+-> hub
+:rain
+nod.calm| 买过一盘空带。她说要自己录，录给姐姐，怕以后没机会讲那么多话。
+point_l.calm| 带子我没再见过。不过她是从通道东口走的，天上有架飞车在等，尾灯是橙的。
+! +rain_pilot clue:orange_tail q:xunren=2
+-> hub
+:bye
+nod.calm| 谁啊你。
+end
+
+== reina
+:start
+device.stern| 见过这个人吗？双义臂，左眉断了一截，右手习惯摸枪套，枪套里没有枪。
+> 没见过。 -> st_a [+reina_lie]
+> 你找她做什么？ -> st_b
+:st_a
+scan.stern| 你眨眼慢了半拍。没关系，我不急，四十个名字我划了三十九个。
+! q:fortieth=1
+-> hub
+:st_b
+lookaway.calm| 赏金公会，编号四十。前三十九个是为了钱。
+! q:fortieth=1
+-> hub
+:again
+nod.stern| 又是你。站我左边，右边是出手方向。
+-> hub
+:hub
+-.calm| 我给自己定了时间，雨停就动手。
+> 贺兰以前是你的战友？ -> past
+> 老K说，进门先把枪挂外面。 -> laok {laok_shield}
+> 条例第九条，诊所不算公共区域。 -> law {law_nine}
+> 她让我把这个还给你。 -> tag {helan_tag&!forty_done}
+> 雨不会停的。 -> bye
+:past
+fist.sad| 一个班，九个人。撤退那天她比了个“四”，四点钟方向撤。我们往四点钟走，她往反方向走。后来只有她那边响了枪。
+lookaway.sad| 公会说她是逃兵。我接了这单，因为别人接，就不会问她为什么。
+! clue:retreat trust:+1 +reina_past
+-> hub
+:laok
+laugh.calm| 他给我缝过两次。……行，挂外面。那老头手稳，嘴不稳。
+! trust:+1 +reina_soft
+-> hub
+:law
+think.calm| 第九条。陆沉舟教你的吧？他念条例的样子，像在念别人的检讨。
+nod.calm| 诊所里我不抓人。出了门再说。
+! +reina_soft trust:+1
+-> hub
+:tag
+*| 你把那块磨花的身份牌放进她手里。背面刻着八个名字，没有第九个。
+heart.sad| 她把我们都刻上了，没刻自己。
+> 划掉第四十个名字吧。 -> tag_a [+forty_free]
+> 去跟她喝一杯，再决定。 -> tag_b [+forty_talk trust:+1]
+:tag_a
+device.calm| 公会问起来，就写“目标不存在”。逃兵贺兰确实不存在。
+! +forty_done q:fortieth=4 trust:+2
+-> hub
+:tag_b
+nod.smile| 蓝时，吧台第二个位子。她总坐那儿，对着门。……我坐第三个，对着她。
+! +forty_done q:fortieth=4 trust:+2
+-> hub
+:bye
+shrug.calm| 那我就一直有借口。
+end
+
+== helan
+:start
+stop.stern| 三步。对，就站那儿。谢谢。
+think.calm| 要雇人？问三件事：几个人，多少钱，有没有孩子。有孩子的不接。
+-> hub
+:again
+nod.calm| 两步半。今天可以。
+-> hub
+:hub
+-.calm| 我背靠墙，你别动得太快就行。
+> 为什么有孩子的不接？ -> kid
+> 雷娜在找你。 -> reina {met.reina&!helan_tag}
+> 你丢过一只手。 -> hand {clue.helan_hand}
+> 雷娜说，她坐第三个位子。 -> peace {forty_talk}
+> 保重。 -> bye
+:kid
+lookaway.sad| 静默夜，有个小孩在广场走丢了，张着嘴哭，没有声音。我在人堆里来回找她妈妈，找了两个钟头，靠比划。
+heart.calm| 后来是个卖串的男人把孩子认走的，抱着就不撒手。从那以后，这类活我只白干。
+! clue:lost_kid trust:+1
+-> hub
+:reina
+closed.sad| 我知道。她脚步没变，右脚重。
+> 她以为你是逃兵。 -> rei_a
+> 你为什么不解释？ -> rei_b [trust:+1]
+:rei_a
+shake.calm| 逃兵就逃兵。她恨我，就不会去恨那天下命令的人。那种人她杀不完。
+-> rei_c
+:rei_b
+think.sad| 解释需要活人作证。八个里头，剩了她一个。
+-> rei_c
+:rei_c
+give.calm| 你要是方便，把这个还给她。本来该我自己去，我走到第三步就走不动了。
+! +helan_tag q:fortieth=3 clue:dogtag trust:+1
+-> hub
+:hand
+arm.smile| 伍岳捡到的那只？当时神经还连着，一直在比“四”。他给我擦干净了，用报纸包好，还附了收据。
+! trust:+1
+-> hub
+:peace
+laugh.smile| ……第三个。那是正对着我的位子，她以前就爱坐那儿，好抢我的花生。
+nod.smile| 告诉娜娜，花生多上一碟。
+! trust:+2
+-> hub
+:bye
+nod.calm| 走吧，我看着你过马路。
+end
+
+== eli
+:start
+preach.calm| 语言是第一道伤口。孩子哭出声的那一刻，世界就开始误解他。
+open.calm| 朋友，你不说话，却背着一台收集声音的机器。你比我更矛盾。
+-> hub
+:again
+nod.calm| 你又带着声音来了。放在脚边吧，雨会盖住它。
+-> hub
+:hub
+-.calm| 我还有四十分钟的讲稿，可以为你停下来。
+> 你为什么信这个？ -> why
+> 静默夜，你在哪儿？ -> where {!eli_past}
+> 那天按下“确认执行”的人是你。 -> button {eli_past&!eli_done}
+> 顾行远让我告诉你一行日志。 -> auto {eli_auto&!eli_done}
+> 沉默真的干净吗？ -> clean
+> 我先走。 -> bye
+:why
+think.calm| 因为安静的时候，没有人受伤。
+> 也没有人被听见。 -> why_a [trust:+1]
+> 我理解。 -> why_b
+:why_a
+lookaway.sad| ……是的。我每晚讲到这里，就会停一下。你是第一个在停顿里说话的人。
+-> hub
+:why_b
+bow.calm| 你说得太快了。理解通常要慢一点。
+-> hub
+:where
+shake.sad| 在工作。一间没有窗户的房间，有一杯水。请不要再问了。
+! clue:eli_room
+-> hub
+:button
+stop.sad| ……谁告诉你的。
+kneel.sad| 四百一十二。我背得出每一个名字。我穿上白衣服，是因为他们没有葬礼。
+! q:eli=1 trust:+1 clue:eli_button +eli_past
+> 那是一行命令，不是你。 -> but_a
+> 去把名字念出来，用真声。 -> but_b [+eli_speak trust:+1]
+:but_a
+shake.sad| 命令没有手，我有。
+-> hub
+:but_b
+mask.sad| 念出来……每个名字罚四十。……我攒一攒。
+-> hub
+:auto
+listen.sad| 你说……前面还有一行？
+我| “五秒后自动执行”。你按不按，它都会响。
+facepalm.sad| 七年。我给一个按钮守了七年的孝。
+closed.sad| ……
+*| 他摘下银环，放在积水里。水面晃了一下，又平了。
+heart.calm| 谢谢你，也谢谢顾老师。可我还是喝了那杯水。这件事，我自己带着。
+! +eli_done q:eli=3 trust:+3 clue:ring
+-> hub
+:clean
+open.calm| 你听。
+*| 你们一起安静了十秒。雨声、远处的萨克斯、有人叫卖烤串，一样都没少。
+smile.smile| ……好吧，它一点也不安静。
+! trust:+1
+-> hub
+:bye
+bow.calm| 愿你开口的时候，有人等你说完。
+end
+
+== matilda
+:start
+beckon.smile| 坐。你迟到了七年，不过牌还热着。
+cards.calm| 左边过去，右边以后，中间这张，是你不想问的。
+-> hub
+:again
+nod.smile| 这次你走的是东边。上次是西边。牌会记这种事。
+-> hub
+:hub
+-.calm| 抽一张，想好再抽。
+> 抽左边那张。 -> left
+> 抽右边那张。 -> right
+> 翻开中间那张。 -> mid {shards>=5}
+> 你的牌准吗？ -> true
+> 下次再抽。 -> bye
+:left
+think.calm| 剪刀。完整的东西自己把自己剪开，好让别人只能偷走一角。
+count.calm| 有十二个人各拿着一角，其中一个，已经忘了自己手里有。
+! clue:card_left trust:+1
+-> hub
+:right
+holo.calm| 两个人，一张脸，隔着一层雨。她们唱同一首歌，一高一低。
+whisper.smile| 这张牌很少出现。要它成真，你得会说一种不出声的话，得有人吹完一段没吹完的过门，还得有人点头。
+! clue:card_right trust:+1
+-> hub
+:mid
+*| 牌面是空白的，只有一枚旧声纹芯片嵌在纸里。
+listen.sad| 哦……是你自己。你替那么多人存声音，你自己的那一段呢？最后一次为自己开口，是什么时候？
+> 很久了。 -> mid_a
+> 就是现在。 -> mid_b [trust:+2]
+:mid_a
+heart.smile| 那留个位置。十二片之外，留个位置。
+! clue:card_mid
+-> hub
+:mid_b
+clap.smile| 芯片亮了。看见没有？它本来是坏的。
+! clue:card_mid
+-> hub
+:true
+laugh.laugh| 看你付多少。付得多，我说得好听；付得少，我说得准。
+shrug.calm| 芯片都是报废的，里面剩一两个字。我只是把它们排成你想听的样子。跟写歌差不多。
+-> hub
+:bye
+wave.smile| 出去先迈左脚，那块石板松了。这个不收钱。
+end
+
+== abu
+:start
+wave.smile| 来来来！三串起卖，五串送笑话，十串送人生道理！
+grill.smile| 你不要道理？聪明！道理都是糊的。
+-> hub
+:again
+wave.smile| 老朋友！炭正旺！
+-> hub
+:hub
+-.smile| 辣的不要命，不辣的要钱！
+> 来一个笑话。 -> joke
+> 你怎么来的雾港？ -> road
+> 静默夜你认领过一个孩子？ -> kid {clue.lost_kid}
+> 托比说他想来喝一杯。 -> toby {toby_abu}
+> 下次再吃。 -> bye
+:joke
+laugh.laugh| 一个人戴着声纹面具来买串，面具说：“您好，我想要一份幸福。”我说没有，有羊肉。面具说：“正在为您转接羊肉。”
+> 哈哈。 -> joke_a [trust:+1]
+> 有点冷。 -> joke_b
+:joke_a
+clap.laugh| 你笑了！真声笑的！这个不登记，我替你保密！
+-> hub
+:joke_b
+open.smile| 冷就对了！冷才要吃热的！来，烤热的！
+-> hub
+:road
+count.sad| 三道边境，十九天。女儿坐我脖子上，我告诉她，每过一道门，就学一句当地的“你好”。她现在会十四种你好，一种再见都不会。
+! clue:abu_road trust:+1
+-> hub
+:kid
+facepalm.sad| ……她松手了。就一秒。人太多，我喊，喊不出来。你知道一个爸爸喊不出孩子名字是什么感觉？
+heart.sad| 两个钟头。一个断眉毛的女人蹲在路灯底下，把她举得高高的，像举一盏灯。我到今天都不知道她叫什么。
+> 她叫贺兰。她常在蓝时。 -> kid_a [trust:+3 +abu_helan]
+> 她过得不错。 -> kid_b [trust:+1]
+:kid_a
+salute.smile| 贺兰。贺——兰。好名字。从今天起，她的串，一辈子，不要钱！
+-> hub
+:kid_b
+nod.smile| 好，好。那你见到她，说这边永远有五串，给她留着，辣的。
+-> hub
+:toby
+laugh.smile| 哈！终于！那个跟冰箱谈恋爱的！叫他来，带上他的冰箱也行！
+! trust:+1
+-> hub
+:bye
+wave.smile| 走好！嘴角有油，那是勋章！
+end

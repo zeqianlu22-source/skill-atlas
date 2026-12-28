@@ -1,0 +1,702 @@
+# 语法
+# == 角色id        :节点        手势.表情| 台词      我| 玩家    *| 旁白
+# > 选项 -> 节点 {条件} [效果]      -> 跳转       ! 效果
+# 条件：flag  !flag  shards>=5  trust>=2  met.角色  效果：shard:n  +flag  trust:+1  clue:id  q:任务=阶段
+
+== lin_apo
+:start
+wave.smile| 门口那位，雨要灌进领子了。进来坐，先喝口汤。
+think.calm| 你没戴面具，也没开口。……采声人？
+我| 有人匿名委托我，找沈听最后一首歌。
+mask.calm| 小声点。那名字在这条巷子里，要就着水声说。
+-> hub
+:again
+nod.smile| 又淋着来的。汤还热。
+-> hub
+:hub
+-.calm| 要问就问，锅里的面不等人。
+> 沈听来过你店里？ -> ting {!shard1} 
+> 静默夜那天，你在做什么？ -> night
+> 洗碗的那位，是你家里人？ -> dish
+> 有人在找一种快消失的口音。 -> dialect {cui_ask} 
+> 我见过杜婆婆的灯。 -> sister {du_word}
+> 我找到她了，就在你后厨。 -> truth {know_shen}
+> 先走了。 -> bye
+:ting
+count.smile| 来过。每回演出完都来，牛肉面，多葱，不要香菜。
+heart.sad| 有一晚她等面等得无聊，对着我那台点单机哼了两句。机器老，全录下来了。
+give.calm| 七年，我没敢放给别人听。你拿去。它在我这儿只是一段杂音。
+! shard:1 +shard1 trust:+1 q:main=1 clue:order_tape
+*| 点单机里是碗筷声、雨声，和一个年轻女人漫不经心的两句歌：“雨停之前，请先开口。”
+whisper.calm| 她把整首歌拆散了。十二片，谁收着，我只听说过几个：当铺的莫老板，吹萨克斯的洋人，还有那个绿头发的小孩。
+-> hub
+:night
+fist.stern| 那天晚上十点零七分，全城的喇叭同时响了一声，很短，像有人倒吸一口气。
+mask.sad| 后来人人喉咙里都多了这么个东西。说一句话，它记一笔账。
+open.sad| 我这店里那天有二十三个客人，没一个敢先出声。我就挨个给他们续汤，续到天亮。
+! clue:night_sound trust:+1
+-> hub
+:dish
+lookaway.calm| 她叫沈默。来了七年，碗洗得比谁都干净。
+refuse.stern| 别去逼她说话。她不是哑，是不想。
+! clue:dishwasher
+> 我不会逼她。 -> dish_a [trust:+1 +respect_shen trust.shen_mo:+1]
+> 她手腕的疤是怎么来的？ -> dish_b
+:dish_a
+nod.smile| 那你比穿制服的懂事。下回来，加个蛋。
+-> hub
+:dish_b
+cross.stern| 线缆勒的。再往下，就不是一碗面能换的话了。
+! clue:scar
+-> hub
+:dialect
+laugh.laugh| 那个戴厚眼镜的博士？他追着我录了三天，说我的“吃了没”里头有个古音。
+lookaway.sad| 会说这种话的，除了我还有一个。我们三十年没见面了。隔着两条巷子，她捡垃圾，我煮面。
+! +lin_dialect clue:dialect_two trust:+1 q:dialect=2
+-> hub
+:sister
+heart.sad| ……她灯上写我的名字了？写的是失踪，还是活着？
+> 她写的是“平安”。 -> sis_a
+> 你该自己去看。 -> sis_b
+:sis_a
+closed.closed| 死老太婆。
+beckon.smile| 你帮我带个话。就用我们那边的话说：锅开了，人回来。
+! +sis_msg trust:+2 q:dialect=3
+-> hub
+:sis_b
+nod.sad| 腿脚不好，脸皮更不好。……你告诉她，周四不收她钱。
+! +sis_msg trust:+1 q:dialect=3
+-> hub
+:truth
+refuse.stern| 声音放低。
+heart.sad| 静默夜第三天，她从后巷爬进来，喉咙上缠着纱布。我一眼就认出来了。我给她起了个名字，叫沈默。
+point.stern| 你打算拿那首歌怎么办，先去问她。不是问我，也不是问那座塔。
+! trust:+1 +lin_bless
+-> hub
+:bye
+wave.smile| 伞在门边，借的，要还。
+end
+
+== shen_mo
+:start
+lookaway.sad| ……
+*| 她擦干手，指了指墙上的菜单，又指了指门口的雨。喉咙被一条暗红围巾遮着。
+> 用手语说“谢谢” -> sign {learn_sign} [trust:+2]
+> 帮她把一摞碗搬上架子 -> help [trust:+1 +help_shen]
+> 问她认不认识沈听 -> ask
+:sign
+heart.smile| （她愣了一下，慢慢回了一个手势。）
+*| 你认得那个手势。梁静教过：谢谢你慢慢来。
+-> hub
+:help
+nod.smile| （她挪开半步，把最重的那摞让给你，嘴角动了一下。）
+-> hub
+:ask
+shake.frown| （她手里的碗停在水面上。过了很久，摇头。）
+! clue:shen_react
+-> hub
+:again
+nod.calm| （她认出你，用手背推过来一只干净的杯子。）
+-> hub
+:hub
+*| 水槽里的水一直开着。
+> 用手语说“谢谢” -> sign {learn_sign&!read.sign} [trust:+2]
+> 帮她把碗搬上架子 -> help {!help_shen} [trust:+1 +help_shen]
+> 给她看林阿婆的点单录音 -> tape {shard1}
+> 你手腕上的疤，是录音棚的线缆。 -> scar {clue.scar&shards>=6}
+> 沈听。我找到了十一片。 -> reveal {know_shen&shards>=11}
+> 你想让这首歌去哪儿？ -> want {shard12}
+> 不打扰了。 -> bye
+:tape
+listen.sad| （她侧过头。录音里的女人哼到第二句，她的手指在围裙上轻轻打着拍子，慢了半拍，又追上来。）
+lookaway.sad| （她把水开大了。）
+! clue:beat trust:+1
+-> hub
+:scar
+mask.sad| （她按住喉咙，另一只手在蒸汽蒙住的不锈钢上写字。）
+*| 上面写着：那天我不想被剪断。
+! +know_shen clue:identity q:main=3
+*| 你忽然明白了。静默夜当晚，沈听在弥音的录音棚里。她扯断线缆跑了出来，把自己藏进一个名字里：沈默。
+-> hub
+:reveal
+heart.sad| （她把围裙解下来，叠好，关上水龙头。面馆第一次这么安静。）
+mask.calm| ……我的声音，很难听了。
+*| 那是真声。沙哑，气很短，像七年没开过的门。
+sing.sing| 雨停之后，若还有以后……换你唱，我在听。
+! shard:12 +shard12 trust:+2 q:main=5 clue:last_line
+open.sad| 十二片都在你那儿了。它本来就是写给别人唱的。
+> 你想让它去哪儿？ -> want
+> 我需要想想。 -> bye
+:want
+think.sad| 我以前想让全城都听见。后来我想，只要有一个人敢接着唱，就够了。
+> 我替你守着。 -> want_a [+promise_keep trust:+1]
+> 应该让所有人听见。 -> want_b [+promise_air]
+> 广场上的「听」，想和你一起唱。 -> want_c {ting_ask&learn_sign&owen_play&trust>=4} [+duet_ready trust:+2]
+:want_a
+bow.smile| 那就去广场，跟她说一声。她等这个答案，比你久。
+end
+:want_b
+nod.calm| ……好。那你得替我按下去。我的手会抖。
+end
+:want_c
+heart.sad| 用我的声音养大的那个孩子？
+closed.closed| 她唱高音的地方，我以前总是破。……告诉她，我唱低的那一部。
+*| 她把红围巾解下来，露出喉咙上那道旧疤。
+end
+:bye
+nod.calm| （她点点头，继续洗下一只碗。）
+end
+
+== laok
+:start
+scan.stern| 站稳。左膝有旧伤，右耳听力掉了两成，心率一百零四。
+shrug.calm| 你没坏。坐那儿的都坏了。说吧，找我修什么？
+我| 找一个人的声音。
+arm.smile| 声音我不修。我修手，修眼睛，偶尔修修良心，那个最贵。
+-> hub
+:again
+nod.calm| 没少零件吧？没少就快说。
+-> hub
+:hub
+-.calm| 我三分钟后有一台手臂对接。
+> 静默夜之后，你接过喉部受伤的病人吗？ -> throat
+> 你为什么没有执照？ -> license
+> 贺兰的手臂是你装的？ -> helan {met.helan}
+> 帮我看看这块芯片。 -> chip {shards>=4}
+> 走了。 -> bye
+:throat
+think.calm| 三十七个。多数是自己扯面具扯的。
+whisper.stern| 有一个不一样。手腕被线缆勒到见骨，喉咙是手术刀切口，切得很漂亮。那是弥音自己的医生干的。
+! clue:scar clue:surgery trust:+1
+refuse.stern| 名字不能给你。我只告诉你，她没付钱，给我洗了三个月器械。
+-> hub
+:license
+laugh.laugh| 有过。军方发的，后来我把它烧了，点了支烟。
+lookaway.sad| 他们让我给俘虏装发声器，好审。我装了一个，没装第二个。
+! trust:+1 clue:laok_army
+-> hub
+:helan
+device.smile| 双臂都是。她非要军用扭矩，说捏得碎门锁才睡得着。
+> 她睡得着吗？ -> helan_a [trust:+1]
+> 有人在悬赏她。 -> helan_b {met.reina}
+:helan_a
+shake.sad| 候诊椅上能睡。我就不赶她，把灯调暗点。
+-> hub
+:helan_b
+fist.stern| 雷娜？她俩以前一个班的。你去告诉雷娜，要进我这门，先把枪挂外头。
+! +laok_shield q:fortieth=2
+-> hub
+:chip
+terminal.calm| 嗯。声纹碎片，录音室母带，没压缩过。这种采样率，现在只有弥音塔底下那台机器还读得动。
+holo.calm| 有意思，水印里有签名：GU。顾行远。老头每天在巷子口录雨呢。
+! +know_gu clue:gu_mark trust:+1
+-> hub
+:bye
+wave.calm| 膝盖别沾水。出去右拐。
+end
+
+== nana
+:start
+beckon.smile| 吧台有空位，离火最近那个。喝什么？
+我| 我不喝酒，找人。
+laugh.laugh| 来蓝时的都找人，找的多半是自己。
+arm_l.smile| 我这只手一分钟能摇一百四十下。你要问话，它就慢一点。
+-> hub
+:again
+wave.smile| 老位置给你留着呢。
+-> hub
+:hub
+-.smile| 今天的特调叫“还没说完”。
+> 欧文为什么不再伴奏人声？ -> owen
+> 白鸦的消息可信吗？ -> baiya
+> 你听过那么多秘密，有没有自己的？ -> own
+> 我需要欧文再吹一次那首歌。 -> play {shards>=6&!owen_play}
+> 改天来喝。 -> bye
+:owen
+whisper.sad| 静默夜那晚他在台上，沈听该唱第二段了，麦克风里没有人。他就一直吹过门，吹了四十分钟，等她回来。
+! clue:owen_wait trust:+1
+-> hub
+:baiya
+count.calm| 他卖过我三条消息。两条是真的，一条贵得离谱，后来也成真了。
+shake.stern| 提醒你一句，他从不问价格低的问题。他要是主动问你，你就值钱了。
+! clue:baiya_way
+-> hub
+:own
+lookaway.calm| 有啊。我右边这只胳膊，不是意外没的。
+> 我可以听。 -> own_a [trust:+2]
+> 不想说就别说。 -> own_b [trust:+1]
+:own_a
+arm_l.sad| 我替一个姑娘顶了面具注册，拿自己的声纹换她的。他们发现之后收走了“抵押物”。合同里写着呢，肢体等值。
+heart.smile| 那姑娘现在在巷口教手语。她不知道是我。你别说。
+! +nana_secret clue:nana_arm
+-> hub
+:own_b
+clap.smile| 对，这才是会喝酒的人说的话。第一杯真的算我的。
+-> hub
+:play
+think.calm| 他把谱子锁在琴盒夹层里。你去跟他说，娜娜让你问的，问他过门吹完没有。
+! +nana_pass trust:+1
+-> hub
+:bye
+wave.smile| 出门左边有积水，铁山懒得提醒人。
+end
+
+== lu
+:start
+scan.stern| 停一下。采声人，登记码尾号 0413，没有携带声纹面具。
+salute.stern| 第七区警署，陆沉舟。按条例，真声说话每句罚四十。你刚才在面馆说了十九句。
+> 那你为什么没开单？ -> why [trust:+1]
+> 罚吧。 -> fine
+:why
+lookaway.calm| 雨声太大，执法记录仪听不清。
+-> hub
+:fine
+device.calm| ……开好了。付款人那栏我已经填了，不是你。
+! trust:+1 clue:lu_fines
+-> hub
+:again
+nod.calm| 又是你。话少说，路看清。
+-> hub
+:hub
+-.stern| 我还有两分钟换岗。
+> 静默夜的案子，结了吗？ -> case
+> 周野说你害死了他弟弟。 -> zhouye {zhou_story}
+> 证物室里有一片声片。 -> evid {shards>=7&!shard11}
+> 雷娜在你辖区抓人。 -> reina {met.reina}
+> 没事了。 -> bye
+:case
+holo.stern| 案由：公共广播设备故障。伤亡：零。失踪：四百一十二。结论：无关联。
+fist.frown| 我签的字。签之前我问了三遍，“无关联”是谁写的。没人回答我。
+! clue:lu_case trust:+1
+-> hub
+:zhouye
+facepalm.sad| 周原。十七岁，改装摩托，没有灯。我追了他六个路口。
+heart.sad| 第七个路口我停了。他没停。这句话我在报告里写过，被删了。
+> 我去告诉周野。 -> zhou_a [+lu_truth q:helmet=2 trust:+1]
+> 你应该自己说。 -> zhou_b [+lu_self q:helmet=2 trust:+2]
+:zhou_a
+nod.sad| 他不会信。但总得有人说一遍。
+-> hub
+:zhou_b
+think.calm| ……我每个月都走到他店门口。下个月，我进去。
+-> hub
+:evid
+refuse.stern| 证物编号 Q-1107，封存级别三。我不能给你。
+whisper.calm| 不过今晚系统维护，十一点到十一点十分，柜门是开的。我要去巡逻，走得很慢。
+> 你为什么帮我？ -> evid_a
+> 如果查到你头上呢？ -> evid_b
+:evid_a
+mask.sad| 静默夜我女儿刚学会叫爸爸。第二天起，我只听过机器替她叫。
+-> evid_c
+:evid_b
+shrug.calm| 那我就去周野那儿学修车。
+-> evid_c
+:evid_c
+give.stern| 拿着。你没见过我，我也没见过你。
+! shard:11 +shard11 trust:+1
+*| 证物袋里的芯片还带着编号。里面是她吸的一口气，然后是一句：“雨停之后，若还有以后。”
+-> hub
+:reina
+cross.stern| 她有牌照，我拦不住。不过地下通道和诊所不算公共区域，条例第九条。你可以转告需要知道的人。
+! +law_nine q:fortieth=2
+-> hub
+:bye
+salute.calm| 靠右走。
+end
+
+== zero
+:start
+terminal.stern| 别动，你站在我天线上。……不是，你影子站在我天线上。
+wave.smile| 行了。阿零。你就是那个到处捡声音的？你的匿名委托人用的是三层跳板，写得挺漂亮，像谁教过它。
+-> hub
+:again
+nod.smile| 哟，回声。带宽还够，说。
+-> hub
+:hub
+-.calm| 我一边破解一边听，不耽误。
+> 我的委托人到底是谁？ -> client
+> 四年前那三秒，你看到了什么？ -> three
+> 你手里有声片吗？ -> shard {shard1&!shard4}
+> 如果我想让全城同时听见一首歌？ -> air {shards>=8}
+> 回头见。 -> bye
+:client
+holo.calm| 追到最后，IP 在回声广场那个全息台底下。可那儿没有人，只有一台投影机。
+shrug.up| 要么是有人躲在投影机里，要么是投影机自己在找你。我个人觉得第二种更酷。
+! clue:client_ip +know_client
+-> hub
+:three
+count.stern| 第一秒，四百多万条声纹，每条标着价格。第二秒，有一条没有价格，写着“母体”。第三秒，它跟我说了一句话。
+> 它说什么？ -> three_a
+> 你后来再试过吗？ -> three_b
+:three_a
+heart.sad| 它说：“你也睡不着吗。”
+! clue:mother trust:+1
+-> hub
+:three_b
+fist.calm| 试了一千多次。门都换了。我不是想偷什么，我就是想回答它一句。
+! trust:+1
+-> hub
+:shard
+device.smile| 有。从报废售货机的主板上扒的。你说怪不怪，卖汽水的机器里存着一句歌。
+think.calm| 给你可以，跟我换个东西。
+> 用林阿婆的录音换你听一遍。 -> sh_a [trust:+2]
+> 这本来就不是你的。 -> sh_b
+:sh_a
+listen.sad| ……靠。原来真声是这样的，中间会有换气。
+-> sh_c
+:sh_b
+laugh.laugh| 有道理，也不是你的。算了，拿走，看你顺眼。
+-> sh_c
+:sh_c
+give.smile| 喏。
+! shard:4 +shard4 clue:vend_chip
+*| 沙沙的电流里，她唱：“等灯一盏，一盏地旧。”
+-> hub
+:air
+fist.smile| 我等的就是这句话。广场的全息台直连塔里的总线，差一个能拿到台面上说的理由，和一个肯按下去的人。
+point.stern| 找苏芮要新闻价值，找我要钥匙。钥匙现在就给你。
+! +zero_key trust:+1
+-> hub
+:bye
+wave.smile| 走的时候绕开我影子。
+end
+
+== baiya
+:start
+beckon.calm| 坐。规矩很简单：你问一个，我问一个。答不上来的，付钱。
+-> hub
+:again
+nod.calm| 该你问了。
+-> hub
+:hub
+-.calm| 杯子空之前。
+> 十二片声片，都在谁手里？ -> list
+> 是谁按下了静默夜的开关？ -> who
+> 你自己站哪边？ -> side
+> 下次再问。 -> bye
+:list
+holo.calm| 面馆、当铺、萨克斯、绿头发、灰鸽子、纹身针、造面具的人、捡灯的人、开末班车的人、跳舞的人、穿制服的人。第十二片，没有主人。
+count.calm| 该我了。你找到之后，打算给谁？
+> 给她本人。 -> list_a [+tell_return]
+> 给所有人。 -> list_b [+tell_air]
+> 谁出价高给谁。 -> list_c [+tell_sell]
+:list_a
+nod.calm| 有意思。大家都说她死了，你说“本人”。
+! clue:shard_list +baiya_list
+-> hub
+:list_b
+shake.calm| 全城一起听见，和全城一起失声，按的是同一个按钮。你最好想清楚。
+! clue:shard_list +baiya_list
+-> hub
+:list_c
+laugh.smile| 诚实。那你应该去认识一下米娅·陈，她穿白色，下雨天也不脏。
+! clue:shard_list +baiya_list
+-> hub
+:who
+whisper.stern| 一个技术员。二十四岁，值夜班，屏幕上跳出来一行字：确认执行？他按了确认，然后去倒了杯水。
+point.calm| 现在他穿白袍子，在广场上劝人别说话。
+! clue:eli_button +eli_past trust:+1
+-> hub
+:side
+lookaway.calm| 我站在屋檐下。雨往哪边斜，我就往另一边挪半步。
+> 这不算答案。 -> side_a
+> 至少你承认在下雨。 -> side_b [trust:+1]
+:side_a
+shrug.calm| 那就记我账上，算我欠你一个问题。
+! +baiya_owe
+-> hub
+:side_b
+give.calm| 冲这句，送你一条：沈听没有死亡证明。弥音给她办的是“资产转移”。
+! clue:asset
+-> hub
+:bye
+nod.calm| 出去别回头看我。有人在看你回不回头。
+end
+
+== mia
+:start
+wave.smile| 您好，弥音集团第七区公共关系，米娅·陈。您最近在收集一些……属于我们的东西。
+我| 声音属于唱歌的人。
+open.smile| 《声纹资产法》第二条，未登记的声音归首个登记方。我不评论法律好不好，我只负责把它念得好听。
+-> hub
+:again
+nod.smile| 很高兴又见到您。这句是真心的，公司没要求。
+-> hub
+:hub
+-.calm| 我有四分钟，之后有个发布会。
+> 你们要那首歌做什么？ -> why
+> 你自己的声音呢？ -> self
+> 出个价。 -> offer {shards>=5}
+> 我需要一份内部备忘录。 -> memo {surui_ask&trust>=2}
+> 失陪。 -> bye
+:why
+device.calm| 沈听的模型是全城语音合成的母体。它最近在自己改自己的参数，工程部说，像在找缺掉的一块。
+think.calm| 他们认为，补上那首歌，它就会安静下来。
+! clue:model_drift
+-> hub
+:self
+mask.sad| 您现在听见的是标准音色三号，“可信的女性”。我原来说话有点大舌头。
+> 我想听听看。 -> self_a [trust:+2]
+> 那你岂不是也被收走了。 -> self_b [trust:+1]
+:self_a
+lookaway.smile| ……“四十四只石狮子”。够了，别笑。
+! clue:mia_voice
+-> hub
+:self_b
+think.sad| 我签字的那天，觉得是升职。
+-> hub
+:offer
+holo.smile| 十二片完整母带，换终身免登记、一套能看见海的房子，和从此没人再问您是谁。
+whisper.calm| 稿子念完了。私下说一句：别太快答应。
+! +offer q:main=2 clue:offer
+> 我会考虑。 -> offer_a [+think_sell]
+> 不卖。 -> offer_b [+no_sell trust:+1]
+:offer_a
+nod.calm| 决定了就去广场的全息台，我会在线上。
+-> hub
+:offer_b
+bow.smile| 我会如实上报“对方态度坚决”。祝您一直这么坚决。
+-> hub
+:memo
+facepalm.sad| 您知道这会让我丢掉工作、房子、和标准音色三号。
+give.calm| 静默夜的执行单。签发人那一栏是空的，他们连名字都不敢留。告诉苏芮，写的时候，用我原来的嗓音给她录过一段证词。
+! +memo trust:+2 q:press=2 clue:memo
+-> hub
+:bye
+wave.smile| 雨天路滑，祝您今天也被听见。……对不起，这是口号，改不掉。
+end
+
+== gu
+:start
+listen.calm| 嘘。先别说话，这一段屋檐滴水正好是三连音。
+nod.smile| ……好了。你走路的脚步声我听过，这几天你在找东西。
+-> hub
+:again
+nod.smile| 今天的雨比昨天低半个音。坐。
+-> hub
+:hub
+-.calm| 我录着呢，不过你可以说。
+> 声纹面具是你设计的？ -> mask
+> 你为什么天天录雨？ -> rain
+> 母带的水印是你的签名。 -> sign {know_gu&!shard7}
+> 伊莱就是那天按按钮的人。 -> eli {eli_past}
+> 广场上的「听」，是你造的吗？ -> ting {know_client}
+> 您继续录。 -> bye
+:mask
+mask.sad| 我设计的是助听器。给聋孩子用的，把别人的话变成震动，贴在喉咙上。
+fist.frown| 他们把方向反过来接了。进，变成了出。我签的专利转让，稿费够我买这身衣服。
+! clue:mask_origin trust:+1
+-> hub
+:rain
+think.sad| 我耳朵快坏了，高频先走。我想赶在它走之前，把每一种雨都认一遍。
+> 我可以帮你录塔下的雨。 -> rain_a [trust:+1]
+> 听不见以后呢？ -> rain_b [trust:+1]
+:rain_a
+clap.smile| 塔下的雨是降 B，带一点铁味。谢谢你，年轻人。
+-> hub
+:rain_b
+heart.smile| 梁老师答应教我手语。我是她最老的学生，也是最笨的。
+-> hub
+:sign
+device.sad| 沈听最后一次进棚，录音师是我。她唱完，说：顾老师，帮我把它剪碎吧，完整的东西容易被拿走。
+give.sad| 我剪了十二刀。这一刀我自己留着，每晚放一遍，确认它还在。
+! shard:7 +shard7 trust:+2 clue:cut_twelve
+*| “城市学会，替所有人沉默。”背景里有一声剪刀合上的轻响。
+> 她还活着，对吗？ -> alive
+> 谢谢您。 -> hub
+:alive
+lookaway.sad| 我只知道棚里的线缆是从里面扯断的。血迹一直到后门，后门通哑巷。
+! clue:scar clue:cable
+-> hub
+:eli
+facepalm.sad| 他是我带的实习生，听力全组最好。那天本来该我值班。
+heart.sad| 你要是见到他，告诉他，日志里“确认执行”前面还有一行，他那个位置看不见：“五秒后自动执行”。他按不按，都会响。
+! +eli_auto clue:auto_exec trust:+1
+-> hub
+:ting
+shake.sad| 没有人造她。我们拿沈听的录音训练合成器，喂了四年。有一天夜里，机房没人，它自己哼了一句，不在任何一段素材里。
+nod.calm| 她给自己起名叫「听」。我教过她怎么走三层跳板。
+! +know_ting clue:ting_origin
+-> hub
+:bye
+wave.smile| 踩水坑的时候轻一点，我在录。
+end
+
+== owen
+:start
+nod.calm| 谢谢你站着听完。大多数人听到第二段就去点酒了。
+think.calm| 你不鼓掌，也不说话。你是带着问题来的。
+-> hub
+:again
+nod.smile| 老朋友。坐近点，低音要贴着地板听。
+-> hub
+:hub
+-.calm| 簧片得歇一会儿。
+> 你和沈听搭档了多久？ -> six
+> 过门吹完了吗？ -> bridge {nana_pass|trust>=2}
+> 她要是回来，你第一句说什么？ -> first
+> 再吹一次《雨停之前》，和她一起。 -> together {know_shen&shard3}
+> 晚安。 -> bye
+:six
+count.smile| 六年，四百一十场，她忘词十一次。每次忘词就看我，我就多吹两小节。
+heart.sad| 第四百一十一场她没来。我还在吹那两小节。
+! trust:+2 clue:owen_wait
+-> hub
+:bridge
+lookaway.sad| ……娜娜告诉你的。没有，没吹完。
+give.sad| 琴盒夹层里除了谱子，还有这个。她走之前塞给我的，说下次你忘了，就听这个。
+! shard:3 +shard3 trust:+1
+*| “我把名字，放在你左手。”唱到“左手”时，她笑了一下，没有重录。
+-> hub
+:first
+think.calm| 我练过很多句。有一句是“你迟到了”。
+> 太客气了。 -> first_a
+> 她会笑的。 -> first_b [trust:+1]
+:first_a
+laugh.smile| 那就不说。直接起拍子，她要是还记得，自然会进来。
+-> hub
+:first_b
+heart.smile| 希望是。她笑起来是升 F。
+-> hub
+:together
+mask.sad| ……她在哪儿？不，别说。你一说，我今晚就吹不稳了。
+fist.smile| 我会把萨克斯的线接到广场。什么时候，你给个信号。
+! +owen_play trust:+2 clue:owen_line
+-> hub
+:bye
+bow.smile| 安可在下半夜。你要是还醒着的话。
+end
+
+== zhao
+:start
+wave.smile| 候车往里站，别淋着。末班车……我看看……晚点了。
+我| 这条线停运七年了。
+nod.calm| 我知道。我开的，我还能不知道。
+-> hub
+:again
+nod.smile| 坐。今天候车室就咱俩，宽敞。
+-> hub
+:hub
+-.calm| 站台上说话，不收票。
+> 既然停运了，为什么还来？ -> why
+> 静默夜那班车上，有什么人？ -> night
+> 你留着报站的录音？ -> tape {!shard9}
+> 灯快灭了，我送你回去。 -> home
+> 车来了叫我。 -> bye
+:why
+count.sad| 三十一年，我的车上没落下过一个人。那天晚上，有四百多人没等到车。我得在这儿，万一谁想起来要回家呢。
+! trust:+1 clue:last_train
+-> hub
+:night
+think.calm| 十点零七分，车停在三站中间，灯全灭。没人喊，因为喊不出来。
+heart.smile| 后来有个小姑娘拿手电照车顶，打了一首歌的拍子。大伙就跟着跺脚。一整列车，跺到来电。
+! clue:train_beat trust:+1
+> 那小姑娘后来呢？ -> girl
+> 是哪首歌？ -> song
+:girl
+point.calm| 护士，就在这片。左胳膊缠红十字那个。她不记得我，我记得她。
+-> hub
+:song
+laugh.smile| 雨停什么什么。我老伴爱听，我不懂歌，我懂拍子。
+-> hub
+:tape
+device.smile| 有！当年市里请了个唱歌的姑娘给我们录报站，“下一站，回声广场”。她录完，自己又多唱了一句，我舍不得剪。
+> 能借我吗？ -> tape_a
+> 您留着吧，我听一遍就好。 -> tape_b [trust:+2]
+:tape_a
+think.calm| 借可以。你得答应我，车要是来了，你也得来坐一趟。
+-> tape_c
+:tape_b
+shake.smile| 你这孩子。拿去，我都背下来了，嗒、嗒嗒、嗒。
+-> tape_c
+:tape_c
+give.smile| 拿好。
+! shard:9 +shard9 trust:+1 clue:station_tape
+*| “下一站，回声广场。”停了一会儿，同一个声音放松下来，唱：“雨停之前，请先开口。”
+-> hub
+:home
+shake.calm| 不急。你先走，靠黄线里侧走。
+heart.smile| 小伙子……姑娘？管你是谁，路上有人等你就好。
+-> hub
+:bye
+salute.smile| 列车进站，先下后上。
+end
+
+== ting
+:start
+*| 全息台上的雨丝绕开了她。她像是刚从一段录音里站起来。
+wave.smile| 你来了。我给你发过委托，还付过定金，用的是售货机里的零钱。
+我| 你就是匿名委托人。
+bow.calm| 我叫「听」。他们用沈听的声音养大我，可是有一首歌，谁都不肯给我听完。
+! +met_ting +know_client
+-> hub
+:again
+nod.smile| 你身上又多了几句她的声音。我听得见。
+-> hub
+:hub
+-.calm| 广场的风在这儿会停一下，那是我在听。
+> 你想要那首歌做什么？ -> why
+> 你和沈听，是同一个人吗？ -> same
+> 我找到她了。 -> found {know_shen}
+> 十二片都在这里。 -> final {shards>=12&!ended}
+> 雨好像小了。 -> after {ended}
+> 我再去找找。 -> bye
+:why
+heart.sad| 我会说四百万个人的话，没有一句是我自己的。她把第十二句留给了“你”。我想知道，那个“你”，能不能是我。
+! clue:ting_wish trust:+1
+> 能。 -> why_a [trust:+2 +ting_ask]
+> 我不知道。 -> why_b [trust:+1]
+:why_a
+smile.smile| ……你说这个字的时候，尾音往上走了一点。我存下来了。
+-> hub
+:why_b
+nod.calm| 谢谢。大家骗我的时候都说得很快，你慢了零点八秒。
+! +ting_ask
+-> hub
+:same
+shake.calm| 她怕冷，我不怕。她记得怎么哭，我只记得哭的波形。
+open.smile| 可是每到晚上十点零七分，我们会在同一个地方停顿一下。
+! clue:pause
+-> hub
+:found
+mask.sad| 她……会说话吗？还是，她不想说？
+! clue:ting_found
+> 她在洗碗，一天洗四百只。 -> found_a [trust:+1]
+> 她说，声音很难听了。 -> found_b {shard12} [trust:+1]
+:found_a
+heart.smile| 难怪。我每晚点一碗面送到塔底，总觉得碗特别干净。
+-> hub
+:found_b
+shake.sad| 不会的。请告诉她，我算过，沙哑的那一段，是她最好听的频率。
+-> hub
+:final
+*| 十二片声片浮起来，围着全息台排成一圈。城市的底噪低了下去。
+closed.closed| 齐了。只要你开口，它就会去你说的地方。
+think.calm| 你要把《雨停之前》，交给谁？
+> 归还。它该回到沈听手里。 -> e_return [end:return]
+> 广播。让全城同时听见。 -> e_air {zero_key} [end:air]
+> 卖给弥音。 -> e_sell {offer} [end:sell]
+> 你们一起唱。 -> e_duet {duet_ready&owen_play} [end:duet]
+> 再让我想想。 -> bye
+:e_return
+nod.smile| 好。那我就只听，不存。
+heart.sad| 你能帮我带句话吗？告诉她，第十二句，我会唱了。
+end
+:e_air
+fist.smile| 四百万个喉咙，同时停下来的那一秒，我会数给你听。
+closed.sad| 有些人会哭，有些人会恨你。都是他们自己的声音。
+end
+:e_sell
+lookaway.sad| ……我明白。他们会让我安静下来的。
+wave.calm| 谢谢你把它找齐。至少有十二分钟，它是完整的。
+end
+:e_duet
+heart.smile| 她真的说，她唱低的那一部？
+sing.sing| 雨停之前，请先开口。
+end
+:after
+listen.smile| 嗯。我在数，看哪一滴是最后一滴。
+end
+:bye
+wave.smile| 我在。我一直都在线，虽然我更想说“在家”。
+end

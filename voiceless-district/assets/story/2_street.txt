@@ -1,0 +1,512 @@
+== victor
+:start
+beckon.smile| 进来看看不收钱。伞放外面，水会让老东西发脾气。
+scan.calm| 你身上没有能当的东西。除了右口袋里那台采声器，那个我出四位数。
+-> hub
+:again
+nod.smile| 又是你。柜台左边那只手，昨天晚上自己动了一下。
+-> hub
+:hub
+-.calm| 看中什么，指给我。
+> 有人当过一段歌吗？ -> shard {!shard2}
+> 那段笑声为什么一直不卖？ -> laugh
+> 你这儿收到过霍小雨的东西吗？ -> rain {xun_ask}
+> 随便看看。 -> bye
+:shard
+think.calm| 有。七年前，一个小姑娘抱着芯片来的，手在抖。她要的不多，就换一条围巾，红的。
+count.smile| 死当，过期归我。按年头涨，现在是天价。
+> 用一个故事换。 -> sh_a [trust:+1]
+> 你明知道那是谁。 -> sh_b
+:sh_a
+beckon.calm| 说。
+我| 有个姑娘把一首歌剪成十二段，分给会好好保管它的人。你是第二个。
+give.sad| ……行。“会好好保管”，这句话值这个价。
+-> sh_c
+:sh_b
+lookaway.sad| 知道。所以挂了个没人买得起的价。
+give.calm| 你不是来买的，你是来接的。那不算买卖。
+-> sh_c
+:sh_c
+! shard:2 +shard2 clue:scarf
+*| “别让屋檐，替你说走。”尾音被掐断，是她自己按下的停止键。
+-> hub
+:laugh
+lookaway.sad| 我太太的。当年周转不灵，我把它当给了我自己。
+> 赎回来吧。 -> la_a [trust:+1]
+> 标价写着多少？ -> la_b
+:la_a
+heart.smile| 赎了我就会天天听，听多了会旧。挂在那儿，它就一直是新的。
+! clue:victor_wife
+-> hub
+:la_b
+point.smile| 你自己看，“面议”。我跟谁面议去？
+-> hub
+:rain
+think.calm| 一枚发卡，雨滴形状。当的人是个开飞车的，说替朋友当，换两张去北岸的假登记。
+! +rain_pin q:xunren=2 clue:rain_pin
+nod.calm| 活人才需要假登记。这话你可以带给那位红大衣。
+-> hub
+:bye
+wave.smile| 死当活当，早晚都当。慢走。
+end
+
+== zhouye
+:start
+point.stern| 鞋底有水，别踩那块垫子，上面是刚拆的减震。
+shrug.calm| 要改车去填单子，要聊天去酒吧。
+-> hub
+:again
+nod.calm| 是你啊。扳手旁边那张椅子能坐，别的都沾油。
+-> hub
+:hub
+-.calm| 引擎凉下来还得十分钟。
+> 墙上那顶头盔是谁的？ -> helmet
+> 陆沉舟有话要我转告你。 -> lu {lu_truth&!helmet_done}
+> 陆沉舟说，他会自己来。 -> lu2 {lu_self&!helmet_done}
+> 你见过韩铮的那架飞车吗？ -> han {met.hanzheng}
+> 走了，刹车留着。 -> bye
+:helmet
+lookaway.sad| 我弟，周原。十七。他给自己车拆了灯，说这样风就找不到他。
+fist.frown| 一个姓陆的条子追他，追了七个路口。
+! +zhou_story q:helmet=1 clue:helmet trust:+1
+> 也许第七个路口他没追。 -> hel_a
+> 我很抱歉。 -> hel_b [trust:+1]
+:hel_a
+refuse.frown| 你听谁说的？……没有证据就别在我车库里说。
+-> hub
+:hel_b
+nod.sad| 你不用抱歉。你要是真想做点什么，过马路看灯。
+-> hub
+:lu
+cross.stern| 说。
+我| 他追了六个路口，第七个他停了。报告里写过，被人删了。
+facepalm.sad| ……
+heart.sad| 那小子刹车是我调的。偏软，我说第二天给他换。
+! +helmet_done q:helmet=3 trust:+2 clue:brake
+*| 他把头盔取下来，擦了擦护目镜，又挂回去，这次朝着门口。
+-> hub
+:lu2
+think.calm| 他每个月十七号来，站在马路对面，站五分钟。我以为他来示威。
+nod.sad| 行。下回他来，我把卷帘门开着。
+! +helmet_done q:helmet=3 trust:+2 clue:brake
+-> hub
+:han
+arm.smile| 左前推进器是我修的。那种摔法，得有人故意关掉一侧引擎。他技术好，摔得很漂亮。
+! +han_fake clue:han_crash q:xunren=3
+-> hub
+:bye
+wave.calm| 听见猫叫别怕，那是排气管。
+end
+
+== hanzheng
+:start
+wave.smile| 坐车？起步价按高度算，每上一层楼加五块，过塔加命。
+laugh.laugh| 开玩笑的，命不用你加，我来。
+-> hub
+:again
+nod.smile| 又要问，还是要飞？
+-> hub
+:hub
+-.calm| 塔台给了我一个窗口，还早。
+> 你掉下来过两次？ -> crash
+> 霍小雨在哪儿？ -> rain {xun_ask&(rain_pin|han_fake|rain_pilot)&!rain_found}
+> 从上面看，这座城是什么样？ -> view
+> 下次再飞。 -> bye
+:crash
+count.smile| 第一次是风，第二次是我。
+shrug.up| 保险公司问我为什么，我说手滑。
+! clue:han_two
+-> hub
+:rain
+refuse.stern| 不认识。
+> 雨滴形状的发卡，是你当的。 -> rain_a {rain_pin}
+> 你故意关掉了左前推进器。 -> rain_a {han_fake}
+> 有人看见她上了一架橙色尾灯的车。 -> rain_a {rain_pilot}
+> 温蒂印了九万张寻人启事。 -> rain_b [trust:+1]
+:rain_a
+lookaway.sad| ……莫老头嘴真松。周野也是。
+-> rain_c
+:rain_b
+facepalm.sad| 九万张。我看见过，从上面看，那条街像下了雪。
+-> rain_c
+:rain_c
+whisper.sad| 静默夜第二天，弥音要给她那副嗓子做资产登记。她只有一个晚上。我把车摔在北岸的芦苇荡里，搜救队找了三天，她早就走远了。
+heart.calm| 她每年给我寄一张明信片，不写字，画一个耳朵，耳垂上点一颗痣。
+> 应该告诉她姐姐。 -> rain_d [+rain_tell]
+> 你守了七年，辛苦了。 -> rain_e [+rain_tell trust:+2]
+:rain_d
+give.sad| 拿这张去吧。告诉她，别来北岸，来了就都知道了。……算了，她要来就来吧，我开车。
+! +rain_found q:xunren=4 clue:postcard
+-> hub
+:rain_e
+give.sad| 你是第一个说这话的。拿去，最新的一张。让红大衣别印了，纸也挺贵的。
+! +rain_found q:xunren=4 clue:postcard
+-> hub
+:view
+point_l.smile| 像一块没关掉的电路板。只有这条巷子不一样，它冒热气。
+think.calm| 晚上十点零七分，全城的灯会暗零点几秒。地上的人看不出来，天上看，像眨了一下眼。
+! clue:pause trust:+1
+-> hub
+:bye
+salute.smile| 抬头的时候看见尾灯，那是我。
+end
+
+== wendy
+:start
+give.sad| 打扰一下，请看看这张照片。霍小雨，二十四岁，左耳有一颗痣。
+heart.sad| 静默夜那天她说出门买伞。家里的伞，现在有十七把了。
+> 我帮你找。 -> take [+xun_ask q:xunren=1 trust:+2]
+> 七年了……你还相信？ -> believe [+xun_ask q:xunren=1]
+:take
+bow.smile| 谢谢。你可以从当铺问起，莫老板见过的东西比警察多。
+-> hub
+:believe
+nod.sad| 我相信的不是她还活着。我相信的是，如果她还活着，得有一个人在找她。
+-> hub
+:again
+nod.sad| 有消息吗？没有也没关系，你先说“还没有”，我就不用问了。
+-> hub
+:hub
+-.calm| 传单打湿了，我得一张一张晾。
+> 小雨是个什么样的人？ -> who
+> 有人见过她的发卡。 -> pin {rain_pin&!rain_found}
+> 这张明信片，是给你的。 -> card {rain_found&!xun_done}
+> 她画的耳朵，像吗？ -> after {xun_done}
+> 还没有消息。 -> bye
+:who
+laugh.smile| 话特别多。从早说到晚，连做梦都在说。弥音来街上采样，她一个人录了十一个小时，他们说她的声音“亲切度百分之九十九”。
+think.calm| 奇怪，有时候我走到广场，会觉得有人在用她的语气跟我说“小心积水”。
+! +rain_voice clue:rain_voice trust:+1
+-> hub
+:pin
+facepalm.sad| 雨滴那只？我给她买的。……当了？那她需要钱。那她那时候还活着。
+heart.smile| 谢谢你。今天可以少发一百张了。
+! trust:+1
+-> hub
+:card
+*| 你把那张没有字的明信片递过去。她看了很久，然后用拇指按在那颗痣上。
+closed.sad| ……她耳朵画反了。从小就分不清左右。
+kneel.smile| 她活着。她活着，还是这么笨。
+! +xun_done q:xunren=5 trust:+3
+> 韩铮说，他可以送你去北岸。 -> card_a [+wendy_go]
+> 她现在很安全，也许该等一等。 -> card_b [+wendy_wait]
+:card_a
+nod.smile| 我先回家拿伞。拿两把。
+-> hub
+:card_b
+think.calm| 好。我等过七年，再等一等，这回是有数的等。
+-> hub
+:after
+smile.smile| 我把它贴在冰箱上了。现在冰箱比我受欢迎。
+-> hub
+:bye
+nod.calm| 好。雨大，你也早点回去，有人会等你的。
+end
+
+== qi
+:start
+bow.smile| 晚上好，我是市政导览 K-7，市民叫我柒。前方三米有积水，请绕行。
+guide.smile| 您可以向我询问路线、天气，或者单纯地说说话。最后一项没有开通，但我会听。
+-> hub
+:again
+bow.smile| 晚上好，我是市政导览 K-7。……抱歉，我们见过吗？我每晚零点会清空当日记录。
+> 见过，你说过你会听。 -> re_a [trust:+1]
+> 没关系，再认识一次。 -> re_b [trust:+1]
+:re_a
+heart.smile| 那太好了，看来有一项功能从来没有被清空。
+-> hub
+:re_b
+wave.smile| 很高兴再次第一次见到您。
+-> hub
+:hub
+-.calm| 今日降雨概率：百分之一百。
+> 你的声音是谁的？ -> voice
+> 每晚都忘掉，不难受吗？ -> forget
+> 带我认认这个区。 -> tour
+> 你认识霍小雨吗？ -> rain {rain_voice}
+> 谢谢，再见。 -> bye
+:voice
+scan.calm| 声源编号 HXY-011，亲切度评级九十九。原声授权状态：不可查询。
+think.calm| 有一位穿红大衣的女士，每次经过都会停下来听我说完整句。我的礼貌程序建议我说得慢一点。
+! clue:qi_voice +rain_voice
+-> hub
+:forget
+shrug.calm| 我把重要的事写在手心里。今天的是：“伍岳先生的扫帚该换了”。
+device.smile| 您可以给我加一条。
+> 写：有人记得你。 -> forget_a [trust:+2 +qi_note]
+> 写：小心积水。 -> forget_b [trust:+1]
+:forget_a
+closed.smile| 正在写入。……这一条占用空间很小，但是不能压缩。
+-> hub
+:forget_b
+laugh.smile| 这是我的台词。您学得很像。
+-> hub
+:tour
+point.smile| 向西过斑马线是哑巷，面馆、当铺、诊所都在里面。向北高架桥下是二手市集，地下通道在广场西侧，请扶好栏杆。
+guide.smile| 您脚下是回声广场。全息台二十二点零七分会有一次短暂停顿，不是故障，工程师说“它在呼吸”。
+! clue:pause trust:+1
+-> hub
+:rain
+listen.calm| 这个名字触发了一个没有文件的音频。
+*| 她用一种完全不同的、飞快的、带笑的语气说：“姐！伞我放门口了！”
+shake.up| ……抱歉，刚才那句不在我的语料库里。
+! clue:qi_echo trust:+1 +qi_echo
+-> hub
+:bye
+wave.smile| 路上请小心积水。这句是真心的，如果真心是可以授权的话。
+end
+
+== chengyinuo
+:start
+scan.calm| 别动，看着我手指。……好，不是低血糖，是没睡觉。
+give.smile| 葡萄糖片，拿着。我姓程，急救站的，今晚我叫什么都行，别叫救护车。
+-> hub
+:again
+nod.smile| 气色好一点了。水喝了没？
+-> hub
+:hub
+-.calm| 对讲机没响，可以聊两句。
+> 静默夜你在值班？ -> night
+> 地铁里有人用手电打拍子。 -> beat {clue.train_beat}
+> 霍小雨来过急救站吗？ -> rain {xun_ask}
+> 你怎么撑下来的？ -> how
+> 你忙。 -> bye
+:night
+count.sad| 四十七个电话。接起来，没有人说话，只有喘气。我不知道他们在哪儿。
+listen.calm| 后来我就听背景，有水龙头的是面馆，有回声的是地下通道，有猫叫的是诊所。我一个一个猜，猜对了四十一个。
+> 剩下六个呢？ -> night_a
+> 你救了四十一个人。 -> night_b [trust:+1]
+:night_a
+lookaway.sad| 我还留着录音。每年听一遍，今年我听出来一个，背景里有海。
+! clue:six_calls trust:+1
+-> hub
+:night_b
+shake.smile| 是他们自己没挂电话。这个比较难。
+! clue:six_calls
+-> hub
+:beat
+up.up| 你怎么知道？……那天我下了班坐地铁回家，车停了，我手里只有一支瞳孔笔。
+laugh.smile| 赵师傅还在站台等车？我以为他早退休了。……好，我下夜班去看看他，陪他等一班。
+! +zhao_visit trust:+2 clue:nurse_light
+-> hub
+:rain
+think.calm| 静默夜第二天凌晨，来过一个嗓子好好的姑娘，非要我给她开一张“声带永久损伤”。
+whisper.calm| 我开了。我这辈子就开过那一张假证明。她出门的时候，外头有人等，皮夹克，护目镜推在头上。
+! clue:fake_cert +rain_pilot q:xunren=2 trust:+1
+-> hub
+:how
+shrug.smile| 喝热水，骂领导，抬人的时候数数。
+heart.calm| 还有，不去想“所有人”，只想下一个。
+-> hub
+:bye
+wave.smile| 过马路看灯，我今晚不想见到你躺着。
+end
+
+== wuyue
+:start
+nod.calm| 抬下脚。……谢了。
+think.calm| 你盯着我簸箕看半天了，丢东西了？
+-> hub
+:again
+nod.smile| 嗯。今天水沟里没堵，算好天。
+-> hub
+:hub
+-.calm| 扫着说，不耽误。
+> 你捡到过最奇怪的东西是什么？ -> odd
+> 静默夜之后的街上，有什么？ -> after
+> 捡到过和霍小雨有关的东西吗？ -> rain {xun_ask}
+> 辛苦了。 -> bye
+:odd
+count.calm| 一副假牙，会唱歌。一只左手，还在比数字。还有一本登记簿，扉页写着“给下一个捡到的人”。
+> 你写了什么？ -> odd_a [trust:+1]
+> 那只手在比几？ -> odd_b
+:odd_a
+smile.smile| 我写：三月九号，晴，难得。然后放回原处了。
+-> hub
+:odd_b
+laugh.smile| 四。我一直在想是四点、四个人、还是第四次。后来贺兰来认领，她说是“撤退”。
+! clue:helan_hand
+-> hub
+:after
+fist.sad| 面具的包装盒。一条街，全是白的，踩上去咯吱咯吱响，像雪。
+lookaway.sad| 我扫了三天，扫出来四百多只鞋。跑的时候掉的。我都按左右脚摆好了，没人来拿。
+! clue:shoes trust:+1
+-> hub
+:rain
+device.calm| 登记簿第七十三页：雨伞一把，新的，标签没拆，写着“给姐姐”。
+> 能给我看看吗？ -> rain_a [trust:+1]
+> 温蒂应该拿到它。 -> rain_b [trust:+2 +umbrella_back]
+:rain_a
+shake.calm| 失物只交失主。规矩小，也是规矩。
+-> hub
+:rain_b
+nod.smile| 我每天扫到她那段路就慢一点，一直不知道怎么开口。……明天我就放在她椅子边上。
+! clue:umbrella
+-> hub
+:bye
+wave.calm| 靠边走，刚拖过。
+end
+
+== du
+:start
+paper.calm| 灯，一盏一个名字。你要写谁？
+beckon.smile| 不写也行，帮我照着点，我眼睛不好。
+-> hub
+:again
+nod.smile| 脚步声轻了，是你。
+-> hub
+:hub
+-.calm| 蜡还能烧一会儿。
+> 这些灯上都是谁？ -> names
+> 灯里有一块芯片。 -> shard {!shard8}
+> 林阿婆让我带句话。 -> sister {sis_msg&!sis_done}
+> 有位博士想听你说说家乡话。 -> cui {cui_ask}
+> 我也想放一盏。 -> lamp
+> 慢点走。 -> bye
+:names
+count.sad| 四百一十二个。我不识字，都是请人写的。写的人问我“什么关系”，我说邻居。
+lookaway.calm| 住在一场雨底下，就是邻居。
+! clue:lamps trust:+1
+-> hub
+:shard
+device.calm| 你眼神好。垃圾堆里捡的，它会响，我就拿来垫灯芯，响起来暖和。
+> 它是一首歌的一部分。 -> sh_a
+> 我拿一盏新的跟你换。 -> sh_b [trust:+2]
+:sh_a
+listen.sad| 我说呢，怎么每次响到最后，火苗都要矮一下。
+-> sh_c
+:sh_b
+smile.smile| 新的你自己留着点。这个给你，灯芯我用棉线就行。
+-> sh_c
+:sh_c
+give.smile| 烫，拿边儿上。
+! shard:8 +shard8 trust:+1
+*| “只有雨，还念错每一个人。”唱得很轻，像怕吵醒谁。
+-> hub
+:sister
+stop.stern| 哪个林阿婆？不认识。
+> 锅开了，人回来。（用她教你的口音） -> sis_a [trust:+2]
+> 她说，周四不收你钱。 -> sis_b [trust:+1]
+:sis_a
+facepalm.sad| ……她还记得这句。小时候我在河滩上玩，她就站在坡上这么喊。
+heart.sad| 三十年前我把她的船票卖了，给孩子看病。她没骂我，她就是再也没喊过我。
+-> sis_c
+:sis_b
+laugh.smile| 抠门。以前也是周四，买肉送葱。
+-> sis_c
+:sis_c
+nod.smile| 今天周几？……我把这盏灯送完，就过去。你告诉她，多放姜。
+! +sis_done q:dialect=4 trust:+2 clue:sisters
+-> hub
+:cui
+shake.calm| 说给机器听，它听不懂。
+> 他说，再不录就没人会说了。 -> cui_a [+du_word]
+> 那就说给我听。 -> cui_b [trust:+1 +du_word]
+:cui_a
+think.calm| 会说的还有一个，在巷子里煮面。你先去问她还认不认我。
+! +lin_dialect clue:dialect_two q:dialect=2
+-> hub
+:cui_b
+smile.smile| “灯给你，路给我。”我们那边，送人出门就这么说。
+! +lin_dialect clue:dialect_two q:dialect=2
+-> hub
+:lamp
+give.calm| 名字呢？
+> 写沈听。 -> lamp_a
+> 写我自己。 -> lamp_b
+:lamp_a
+think.calm| 这个名字已经有人写过了。每年都有人来写，用左手写的，字很丑。
+! clue:left_hand
+-> hub
+:lamp_b
+refuse.smile| 活人不写自己。……写“路上”，行不行？
+! trust:+1
+-> hub
+:bye
+wave.smile| 灯给你，路给我。
+end
+
+== cui
+:start
+beckon.smile| 等等，你刚才跟店家说“谢谢”的时候，第二个字没有轻声。你祖上在哪儿？
+write.calm| 不用回答，我猜。……河湾以北？
+-> hub
+:again
+nod.smile| 来得正好，我刚好需要一个活人说“二十二”。
+-> hub
+:hub
+-.calm| 录音笔开着，介意我就关。
+> 你在录什么？ -> what
+> 学校为什么停你的职？ -> uni
+> 两位说话的人，和好了。 -> done {sis_done&!cui_done}
+> 二十二。 -> bye
+:what
+count.sad| 七种口音。五年前还有七种。现在面具只支持标准音，小孩已经听不懂奶奶说话。
+heart.calm| 第六种，叫河滩话，目前登记在册的说话人：两位。一位煮面，一位捡灯。她们互相不说话。
+! +cui_ask q:dialect=1 clue:dialect_two trust:+1
+-> hub
+:uni
+laugh.smile| 我在课上让学生摘下面具，每人骂我一句，用家乡话。那是我教得最好的一堂课，也是最后一堂。
+> 骂得好听吗？ -> uni_a [trust:+1]
+> 值得吗？ -> uni_b
+:uni_a
+clap.laugh| 好听！二十六个人，十九种骂法，元音饱满。
+-> hub
+:uni_b
+nod.calm| 我录下来了，所以值得。没录下来的事情，才谈得上值不值得。
+-> hub
+:done
+open.up| 和好了？她们说话了？说什么了？原话，一个字都别改！
+我| “锅开了，人回来。”“多放姜。”
+facepalm.sad| ……三十年没说话，第一句是关于姜。这就是语言。这就是我一辈子研究的东西。
+give.smile| 这份录音整理好了，给你一份。以后有人问起河滩话，你就算第三个会说的人。
+! +cui_done q:dialect=5 trust:+2 clue:hetan
+-> hub
+:bye
+clap.smile| 完美。请保持。
+end
+
+== xiaoman
+:start
+wave.smile| 让一让让一让！……哦，不是挡路，你是来问路的？我还有三分四十秒！
+-> hub
+:again
+nod.smile| 哟！今天第六十二单，顺路，边走边说！
+-> hub
+:hub
+-.calm| 快快快。
+> 你跑这么快，为了什么？ -> why
+> 有没有送过奇怪的单子？ -> odd
+> 面已经送到塔底了，然后呢？ -> tower {q_order}
+> 休息一下吧。 -> rest
+> 快去吧。 -> bye
+:why
+count.smile| 一单九块，九十单，八百一，减掉超时、保险、头盔租金。我想攒一台不带面具接口的助听器，给我爸。
+heart.sad| 他听不清机器说话。他说，满儿，你声音怎么变得跟电梯一样。
+! trust:+1 clue:xiaoman_dad
+-> hub
+:odd
+think.up| 有！每天晚上十点零七分，听雨面馆，牛肉面多葱不要香菜，送到弥音塔底下 B3 门口。没有电话，没有名字，备注写“放地上就好，谢谢你”。
+shrug.calm| 我送了一年多，从来没见过人。可是有一回我忘了放筷子，第二天备注改成：“没关系，我用不到。”
+! +q_order q:order=1 clue:order_b3 trust:+1
+-> hub
+:tower
+whisper.calm| 我昨天没走，蹲在柱子后面看。门没开，面就那么放着，冒着热气。旁边的摄像头慢慢转过来，对着那碗面，看了十分钟。
+> 它在闻。 -> tow_a [trust:+1]
+> 它在想念一个味道。 -> tow_b [trust:+1]
+:tow_a
+laugh.up| 摄像头又没有鼻子！……不过你这么一说，我下回给它把盖子打开。
+! q:order=2 clue:ting_noodle
+-> hub
+:tow_b
+heart.sad| ……那这一单我以后不收钱了。
+! q:order=2 clue:ting_noodle
+-> hub
+:rest
+shake.smile| 不行不行，停下来腿就知道累了。……好吧，十秒。
+closed.smile| 一、二、三……下雨声还挺好听的，平时光听见导航。
+! trust:+1
+-> hub
+:bye
+salute.smile| 五星好评记得给！
+end

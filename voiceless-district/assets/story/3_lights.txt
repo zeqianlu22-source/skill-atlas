@@ -1,0 +1,337 @@
+== tieshan
+:start
+cross.stern| 今晚满座。
+*| 他低头看了看你，又看了看你鞋上的水。
+laugh.smile| ……开玩笑的，进吧。里面地滑。
+-> hub
+:again
+nod.smile| 嗯。你。进。
+-> hub
+:hub
+-.calm| 站着说，我得看门。
+> 你手里攥着什么？ -> letter {!letter_done}
+> 静默夜你在哪儿？ -> night
+> 方圆把信写好了。 -> read {letter_ready&!letter_done}
+> 你妹妹回信了吗？ -> after {letter_done}
+> 辛苦。 -> bye
+:letter
+arm.sad| 信。妹妹写的。她问我在哪儿，做什么，好不好。三个问题，我想了三个月。
+facepalm.sad| 我手太重，笔都捏断了。面具念出来的又不像我。
+> 实话实说就好。 -> let_a [trust:+1]
+> 便利店有个人很会写。 -> let_b
+:let_a
+shake.sad| 实话是，我在门口站着，打过人，不太好。这个不能写。
+! +letter_ask q:letter=1
+-> hub
+:let_b
+up.up| 方圆？戴眼镜那个？他每次给我热饭团，都多热十秒。……你帮我问问，别说是我。
+! +letter_ask q:letter=1 trust:+1
+-> hub
+:night
+fist.stern| 广场。三台安保机甲往人堆里走。我就拆了三台。
+lookaway.sad| 第三台里面有人。他比我还怕。我把他抱出来，他叫我别告诉别人他哭了。
+! clue:mech trust:+1
+-> hub
+:read
+device.sad| 念给我听。……用你自己的嗓子。
+我| “妹：我在一家音乐很好听的店门口，负责让人平安地进来，平安地出去。我很好，就是想你做的咸菜。哥。”
+closed.closed| ……
+heart.smile| 是我。每个字都是我。他怎么知道咸菜的？
+! +letter_done q:letter=3 trust:+3 clue:pickle
+-> hub
+:after
+smile.smile| 寄了一坛来。我分了半坛给方圆。他说太咸，吃了两碗。
+-> hub
+:bye
+nod.calm| 门往里推。
+end
+
+== fangyuan
+:start
+wave.smile| 欢迎光临方圆便利。雨伞在左手边，热饮在右手边，发呆请站第三排，那里没有监控。
+-> hub
+:again
+nod.smile| 欢迎再次光临。你上次站的那块地砖，我给你留着呢。
+-> hub
+:hub
+-.calm| 现在是凌晨特价时段。
+> 收银台底下是什么？ -> novel
+> 帮忙写一封信，给一个手很重的人。 -> letter {letter_ask&!letter_ready}
+> 这么多夜班，谁让你印象最深？ -> guest
+> 结账。 -> bye
+:novel
+lookaway.up| 你看见了？……一本小说，写了一千四百夜。每个进来的客人占一行。
+> 我那行写了什么？ -> nov_a [trust:+1]
+> 结局想好了吗？ -> nov_b
+:nov_a
+write.smile| “他/她站在冷柜前，没有买东西，只是想听见压缩机的声音。”……不准的话我可以改。
+-> hub
+:nov_b
+shrug.smile| 没有。便利店不打烊，所以没有结局，只有交班。
+! clue:novel
+-> hub
+:letter
+laugh.smile| 哈，铁山？他每次来都把饭团捧在手心里，像捧一只鸟。
+think.calm| 他问过我三次，咸菜饭团为什么停产。我猜，家里有人会做咸菜。
+write.calm| 给我两分钟。不用形容词，他会不好意思。
+give.smile| 好了。拿去，别说是我写的。……算了，他肯定猜得到。
+! +letter_ready q:letter=2 trust:+1
+-> hub
+:guest
+think.calm| 一个戴红围巾的女人，每年六月十七号来，买一支蜡烛、一瓶润喉糖。糖从来不拆，放在收银台上，说送给下一个嗓子疼的人。
+sad.sad| 不对，她没“说”。她写在小票背面的，左手字，很丑。
+! clue:left_hand clue:june17 trust:+1
+-> hub
+:bye
+bow.smile| 谢谢惠顾。外面下雨，里面也不急。
+end
+
+== songci
+:start
+think.calm| “让每个声音都有归属”……七个字放不下。“声声有主”？太像殡仪馆了。
+wave.smile| 啊，你好。宋词，写广告的。你头顶那块屏，左边那句是我，右边那句不是，右边太难看了。
+-> hub
+:again
+nod.smile| 你来得正好，帮我听一句文案。……算了，你会说实话的。
+-> hub
+:hub
+-.calm| 甲方五分钟后要第十一稿。
+> “雨停之前，请先开口”是你写的？ -> line
+> 你有多久没说过真心话？ -> true
+> 弥音内部是怎么称呼静默夜的？ -> memo {surui_ask&!song_memo}
+> 加油。 -> bye
+:line
+facepalm.sad| 我买来的。弥音给了我一张纸条，说从一份旧录音里转写的，让我用在面具的广告里。那时候我不知道那是歌词。
+fist.sad| 我把别人求人开口的话，写成了劝人闭嘴的广告。拿了年度金奖。
+! clue:slogan trust:+1
+> 把奖退了吧。 -> line_a
+> 再写一句，写对。 -> line_b [trust:+1]
+:line_a
+laugh.sad| 垫桌脚呢。桌子倒是稳了。
+-> hub
+:line_b
+write.smile| ……“请先开口。”四个字，不加标志，不加编号。甲方会疯的。
+! +song_true
+-> hub
+:true
+count.sad| 三年零两个月。上一句是对我妈说的，“妈，我挺好的”。那句也是假的。
+> 现在说一句试试。 -> true_a [trust:+2]
+> 不说也是一种真话。 -> true_b
+:true_a
+mask.sad| ……我不喜欢这份工作。
+laugh.smile| 天哪，我还活着。
+-> hub
+:true_b
+nod.calm| 这句比我的好。能卖给我吗？
+-> hub
+:memo
+whisper.stern| “统一音源切换”。五个月前就排好了媒体档期。你想想，事故怎么会有媒体档期？
+give.calm| 排期表在这儿。右下角有米娅的批注：“日期敏感，勿外传”。去找她，她手里有执行单。
+! +song_memo q:press=1 clue:schedule
+-> hub
+:bye
+wave.calm| 加油两个字，去年被饮料公司注册了。
+end
+
+== surui
+:start
+scan.calm| 别紧张，左眼没开录。《雾港夜报》，苏芮。
+point.calm| 你包里那台采声器是老式的，磁带都绝版了。用这种东西的人，要么是疯子，要么是同行。
+-> hub
+:again
+nod.smile| 有新料？还是来陪我淋雨？
+-> hub
+:hub
+-.calm| 版面留到凌晨三点。
+> 你在查什么？ -> what
+> 你为什么保留右眼？ -> eye
+> 备忘录在这里。 -> memo {memo&!press_done}
+> 我要让全城听见一首歌。 -> air {shards>=8}
+> 收工吧。 -> bye
+:what
+holo.stern| 静默夜不是故障。我有证人、有时间线、有四百一十二个名字，就缺一张纸，能证明有人提前知道。
+point.stern| 弥音里面有两个人还会失眠：写广告的宋词，念稿子的米娅。你去比我去合适，他们见到我就背条例。
+! +surui_ask q:press=1 trust:+1 clue:press
+-> hub
+:eye
+think.sad| 左眼看见的都能存、能放大、能当证据。右眼看见的，只有我自己信。
+> 哪只眼先看见真相？ -> eye_a [trust:+1]
+> 换一只不就好了？ -> eye_b
+:eye_a
+smile.smile| 右眼。左眼负责让别人也看见。
+-> hub
+:eye_b
+shake.calm| 报社也这么说。那以后谁来看他们没让我拍的东西？
+-> hub
+:memo
+device.up| 执行单……签发人空白。还有证词录音？这是米娅？她说话大舌头！
+fist.smile| 头版。明天早上七点，全城的早餐都会凉掉。
+> 登。 -> memo_a [+press_done +press_front q:press=3 trust:+2]
+> 先隐去米娅的名字。 -> memo_b [+press_done +press_safe q:press=3 trust:+2 trust.mia:+2]
+:memo_a
+salute.smile| 如果我被请去喝茶，帮我把猫接走。
+-> hub
+:memo_b
+nod.calm| 证词变成“一位内部人士”，分量轻一半。……行，轻一半也砸得死人。
+-> hub
+:air
+clap.up| 你说什么？同步广播？那是新闻，也是犯罪，也是我入行的理由。
+nod.stern| 我把夜报的直播信号借你当理由。找阿零要钥匙，出了事，我说是我按的。
+! +surui_air clue:air_plan
+-> hub
+:bye
+shake.smile| 收什么工，雨还没停呢。
+end
+
+== ryo
+:start
+clap.smile| 观众！终于有一个观众！刚才那段第三个八拍，看得出来我左脚慢了吗？
+> 看得出来。 -> st_a [trust:+1]
+> 完全没有。 -> st_b
+:st_a
+laugh.smile| 太好了！屏幕上那个“我”从来不会慢。会慢的才是真的！
+-> hub
+:st_b
+shrug.smile| 骗人。不过骗得很有礼貌，谢谢。
+-> hub
+:again
+wave.smile| 啊，是认真看的那位！
+-> hub
+:hub
+-.calm| 休息六十秒。
+> 广告牌上的也是你？ -> bill
+> 你认识沈听？ -> shard {!shard10}
+> 如果合同明天到期呢？ -> free
+> 继续练吧。 -> bye
+:bill
+point.calm| 是我的脸、我的舞步，和一个合成的嗓子。它一天跳二十四小时，从来不累，粉丝都说我最近状态真好。
+lookaway.sad| 有一次我站在它底下跳同一支舞，路过的人说，模仿得真像。
+! clue:ryo_double trust:+1
+-> hub
+:shard
+heart.sad| 我十二岁的时候在她后面伴舞。上台前我发抖，她蹲下来说，跑调没关系，发抖也没关系，记得呼吸。
+give.smile| 后来她把这句写进歌里了，还录了一段给我。弥音问我有没有沈听的素材，我说没有。那是我签约以后撒的第一个谎。
+> 借给我，会还给她的。 -> sh_a [trust:+1]
+> 你舍得吗？ -> sh_b [trust:+1]
+:sh_a
+up.up| 还给……她？……好。好！拿走！快点！
+-> sh_c
+:sh_b
+closed.smile| 我每次上台前都会在心里放一遍，已经不用芯片了。
+-> sh_c
+:sh_c
+! shard:10 +shard10
+*| “哪怕跑调，哪怕发抖。”录音末尾有个小女孩跟着唱，调子跑得很远。
+-> hub
+:free
+dance.smile| 那我就在这儿，开一场没有灯光的演唱会，自己唱。
+mask.sad| ……其实我唱歌很难听。真的。你会来吗？
+> 会，坐第一排。 -> free_a [trust:+2]
+> 难听的话我会走。 -> free_b [trust:+1]
+:free_a
+kneel.smile| 约好了！第一排是台阶，记得带垫子。
+-> hub
+:free_b
+laugh.laugh| 那我就唱到你走不动！
+-> hub
+:bye
+wave.smile| 五、六、七、八！
+end
+
+== toby
+:start
+listen.calm| 嘘，她在说话。……好了，她说你左脚鞋带开了。
+wave.smile| 托比，修机器的。这位是十一号售货机，我们认识八年了。
+-> hub
+:again
+nod.smile| 十一号刚才掉了一罐，说是给你的。真的，我没碰她。
+-> hub
+:hub
+-.calm| 扳手递我一下，谢谢。
+> 售货机真的会说话？ -> talk
+> 有一罐里装着芯片。 -> chip {clue.vend_chip}
+> 你不觉得孤单吗？ -> lonely
+> 帮我问她一个问题。 -> ask
+> 回头见。 -> bye
+:talk
+point.smile| 不是说话，是掉东西。高兴了掉热的，不高兴掉找零。有一天夜里她连着掉了十二罐，全是柠檬味，我查了一下，那天是一个歌手的生日。
+! clue:vend_twelve trust:+1 q:vend=1
+-> hub
+:chip
+think.calm| 对，那块主板是新的，出厂日期却是七年前。有人把一句歌，存进全城最没人看的地方。
+nod.stern| 我后来想明白了，售货机都连着塔里的补货系统。她不是一台机器，她是同一个人的好多只手。
+! +vend_ting clue:vend_net q:vend=2 trust:+1
+-> hub
+:lonely
+shrug.smile| 人才孤单，机器只是空闲。我分不太清，所以两边都陪一会儿。
+> 我也陪一会儿。 -> lone_a [trust:+2]
+> 该去跟人喝一杯。 -> lone_b
+:lone_a
+beckon.smile| 那坐这边，压缩机这一侧是暖的。
+-> hub
+:lone_b
+laugh.smile| 阿布叫过我三回了。行，今天收工就去，给他带罐柠檬的。
+! +toby_abu
+-> hub
+:ask
+listen.calm| 问吧，她听着。
+> 你在等谁？ -> ask_a
+> 你冷吗？ -> ask_b
+:ask_a
+*| 咣当。一罐热的滚下来，标签上印着：回声。
+give.up| 咦，这个牌子停产了。
+! clue:can_echo
+-> hub
+:ask_b
+*| 机器安静了一会儿，灯箱慢慢调成了暖黄色。
+heart.smile| 她说，现在不冷。
+-> hub
+:bye
+wave.smile| 鞋带！
+end
+
+== liangjing
+:start
+wave.smile| （她先指了指自己的耳朵，摇头，然后双手打出一串手势。胸前的小屏同步显示文字。）
+sign.smile| 你好。我听不见，但我看得见你想说什么。别急，慢慢来。
+-> hub
+:again
+nod.smile| （她看见你，比了一个“又见面了”。）
+-> hub
+:hub
+sign.calm| 我教，你学。一次一个词。
+> 学“谢谢你慢慢来” -> learn {!learn_sign}
+> 静默夜对你来说是什么样的？ -> night
+> 有人为你失去过一只手臂。 -> nana {nana_secret&!nana_told}
+> 顾行远是你的学生？ -> gu {met.gu}
+> 用手语道别 -> bye
+:learn
+sign.smile| 手指并拢，从心口送出去，掌心向上。慢一点。好，再来。
+*| 你跟着做了三遍。第三遍的时候，旁边等红灯的小孩也学会了。
+clap.smile| 很好。这句话要送给说话很慢的人。
+! +learn_sign trust:+2 clue:sign_thanks
+-> hub
+:night
+shrug.calm| 那天晚上，所有人突然都停下来，嘴张着，像鱼。我以为是整条街在跟我开玩笑。
+heart.sad| 第二天有三百个人来敲门，想学怎么不出声地说话。我教了七年，还没教完。
+! clue:deaf_night trust:+1
+-> hub
+:nana
+stop.up| ……你说谁？
+> 娜娜。她说你不知道。 -> nana_a [+nana_told trust:+1]
+> 算了，我答应过不说。 -> nana_b [trust:+1]
+:nana_a
+heart.sad| 我一直以为注册处弄丢了我的表格。……她每次来，都坐最后一排，左手比得特别好，右手总说“生锈了”。
+sign.smile| 我今晚去她的吧台。我要点一杯，然后教她一个新词：姐妹。
+-> hub
+:nana_b
+nod.calm| 那就别说。守得住的话，手也会记得。
+-> hub
+:gu
+laugh.smile| 最老的一个，拇指总放反。把“雨”比成“面条”。
+think.calm| 他第一天来就跟我道歉，说那个面具本来是做给我这样的人的。我告诉他，我不需要听见，我需要别人愿意看我。
+! trust:+1 clue:gu_sorry
+-> hub
+:bye
+wave.smile| （她把手掌贴在胸口，再轻轻推向你：路上小心。）
+end

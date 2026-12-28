@@ -51,7 +51,7 @@ class StaticMesh:
             va.render(first=int(f), vertices=int(c)); s.tris += c // 3; n += 1
 
 
-SZ = dict(f=4, f1=1, i1=1, u1=1, nu2=2, u2=2, ni1=1, nu1=1)
+SZ = dict(f=4, f1=1, i1=1, u1=1, u2=2)
 
 
 def fmt_for(prog, fmt, names):
@@ -79,14 +79,14 @@ class Models:
         f, n, _, _ = s.info[name]; va.render(first=f, vertices=n)
 
 
-CFMT, CATT = "3nu2 1u2 4ni1 2nu2 4u1 4nu1", ("in_p", "in_m", "in_n", "in_t", "in_b", "in_w")
+CFMT, CATT = "3u2 1u2 4i1 2u2 4u1 4f1", ("in_p", "in_m", "in_n", "in_t", "in_b", "in_w")
 
 
 class CharMesh:
     def __init__(s, ctx, cid, z=None):
         z = z or np.load(f"{C}/{cid}.npz"); n = len(z["pos"]); v = np.zeros(n, [("p", "<u2", 3), ("m", "<u2"), ("n", "i1", 4), ("t", "<u2", 2), ("b", "u1", 4), ("w", "u1", 4)]); v["p"], v["m"], v["t"], v["b"], v["w"] = z["pos"], z["mat"], z["uv"], z["bone"], z["wt"]; v["n"][:, :3] = z["nrm"]
         s.ctx, s.id = ctx, cid; s.vbo = ctx.buffer(v.tobytes()); s.ibo = [ctx.buffer(z[f"i{k}"].astype("u4").tobytes()) for k in range(3)]; s.vao = {}; s.J, s.sole, s.height, s.holo = z["J"].astype(float), float(z["sole"]), float(z["height"]), int(z["holo"]); m = np.zeros((32, 16), "f4"); m[:len(z["mats"])] = z["mats"]
-        s.u = dict(uCMat=m.reshape(-1, 4), uPlo=tuple(map(float, z["plo"])), uPsz=tuple(map(float, z["phi"] - z["plo"])), uUv=(*map(float, z["ulo"]), *map(float, z["uhi"] - z["ulo"])), uMScale=float(z["mscale"]), uNFace=int(z["nface"]))
+        s.u = dict(uCMat=m.reshape(-1, 4), uPlo=tuple(map(float, z["plo"])), uPsz=tuple(map(float, (z["phi"] - z["plo"]) / 65535)), uUv=(*map(float, z["ulo"]), *map(float, (z["uhi"] - z["ulo"]) / 65535)), uMScale=float(z["mscale"]), uNFace=int(z["nface"]))
         nf = int(z["nface"]); w = 512; rows = max(1, (nf + w - 1) // w); d = np.zeros((10, rows * w, 4), "f2"); d[:, :nf, :3] = z["morph"] / 32767.; s.morph = ctx.texture((w, rows * 10), 4, d.tobytes(), dtype="f2"); s.morph.filter = (moderngl.NEAREST, moderngl.NEAREST)
 
     def draw(s, prog, lod):
