@@ -50,7 +50,7 @@ cross.stern| 线缆勒的。再往下，就不是一碗面能换的话了。
 ! clue:scar
 -> hub
 :dialect
-laugh.laugh| 那个戴厚眼镜的博士？他追着我录了三天，说我的“吃了没”里头有个古音。
+laugh.laugh| 那个整天挂着耳机的博士？他追着我录了三天，说我的“吃了没”里头有个古音。
 lookaway.sad| 会说这种话的，除了我还有一个。我们三十年没见面了。隔着两条巷子，她捡垃圾，我煮面。
 ! +lin_dialect clue:dialect_two trust:+1 q:dialect=2
 -> hub

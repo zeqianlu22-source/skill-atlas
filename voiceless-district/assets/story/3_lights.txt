@@ -24,7 +24,7 @@ shake.sad| 实话是，我在门口站着，打过人，不太好。这个不能
 ! +letter_ask q:letter=1
 -> hub
 :let_b
-up.up| 方圆？戴眼镜那个？他每次给我热饭团，都多热十秒。……你帮我问问，别说是我。
+up.up| 方圆？围绿围裙那个？他每次给我热饭团，都多热十秒。……你帮我问问，别说是我。
 ! +letter_ask q:letter=1 trust:+1
 -> hub
 :night

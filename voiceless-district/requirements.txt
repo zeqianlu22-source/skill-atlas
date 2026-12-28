@@ -1,0 +1,5 @@
+# 运行所需（Python 3.10 及以上）
+moderngl>=5.10
+pygame-ce>=2.5.2
+numpy>=1.26
+Pillow>=10.0
