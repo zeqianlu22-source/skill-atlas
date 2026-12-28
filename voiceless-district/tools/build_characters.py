@@ -521,7 +521,7 @@ def build(mh, c):
         if k == "apron":
             add += K.apron(fab(a[0], "leather", 0.62), fab(a[1], "nylon"))
         elif k == "scarf":
-            add += K.scarf(fab(a[0], "knit", 0.9))
+            add += K.scarf(fab(a[0], "knit", 0.9), 0.014 * any(q[0] == "apron" for q in c["extras"]))
         elif k == "scarf_thin":
             q = K.scarf(fab(a[0], "knit", 0.8))[:1]
             add += q

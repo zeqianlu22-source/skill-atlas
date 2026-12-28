@@ -1119,8 +1119,8 @@ class Kit:
         out.append(ring)
         return out
 
-    def scarf(self, mat):
-        """三圈缠绕的围巾：接缝藏在颈后，截面压扁并带褶皱，前方垂下一端"""
+    def scarf(self, mat, over=0.0):
+        """三圈缠绕的围巾：接缝藏在颈后，截面压扁并带褶皱，前方垂下一端；over 为垂端下面所压衣物的厚度"""
         n = self.J["neck"]
         ax = norm(self.J["head"] - n)
         out = []
@@ -1151,7 +1151,7 @@ class Kit:
         P = []
         for y in ys:
             s = self.surf(np.array([n[0], n[1] - 0.02 - y, n[2] - 0.02]), [0, 1, 0], 0.42, 0.4)
-            P.append(s + np.array([0.3, 0, 0.9]) * (0.012 + 0.010 * np.exp(-y * 14)))
+            P.append(s + np.array([0.3, 0, 0.9]) * (0.012 + over * min(y / 0.07, 1) + 0.010 * np.exp(-y * 14)))
         out.append(strap(np.array(P), 0.085, 0.012, mat, self.S))
         return out
 
