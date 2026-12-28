@@ -10,7 +10,7 @@ SIT = {"sit", "sitfloor"}
 
 
 class Npc:
-    def __init__(s, i, cid, d): s.i, s.id, s.d = i, cid, d; s.state = "act"; s.path = []; s.k = 0; s.timer = 0.; s.plan = 0; s.spot = None; s.goal = None; s.sp = d["speed"]; s.layer = 0; s.v = 0.; s.steer = None; s.block = 0.; s.wait_c = -1; s.talk_prev = None; s.partner = None; s.note = 0.; s.bump = 0.; s.pass_side = 1; s.barked = -99.; s.focus = 0.; s.home_yaw = 0.; s.ty = 0.
+    def __init__(s, i, cid, d): s.i, s.id, s.d = i, cid, d; s.state = "act"; s.path = []; s.k = 0; s.timer = 0.; s.plan = 0; s.spot = None; s.goal = None; s.sp = d["speed"]; s.layer = 0; s.v = 0.; s.steer = None; s.block = 0.; s.wait_c = -1; s.talk_prev = None; s.partner = None; s.note = 0.; s.bump = 0.; s.pass_side = 1; s.barked = -99.; s.focus = 0.; s.home_yaw = 0.; s.ty = 0.; h = d["col"]; s.glow = tuple((int(h[k:k + 2], 16) / 255) ** 2.2 for k in (1, 3, 5))
 
 
 class Crowd:
@@ -18,7 +18,7 @@ class Crowd:
         s.w, s.nav, s.traffic, s.info = world, nav, traffic, info; s.rnd = random.Random(seed); s.ids = list(cast); s.n = [Npc(i, c, cast[c]) for i, c in enumerate(s.ids)]; s.by = {n.id: n for n in s.n}; N = len(s.n); s.rig = Rig([meshes[c] for c in s.ids], np.random.default_rng(5).random((N, 8))); s.rig.ground = lambda p: world.ground(p, .1); s.act = [Actor(s.rig, i, (i * .381966) % 1, cast[c].get("brow", .06)) for i, c in enumerate(s.ids)]; s.t = 0.; s.occ = {}; cnt = {}; s.spots = {}
         for k, q in enumerate(info["spots"]): m = cnt.get(q["name"], 0); cnt[q["name"]] = m + 1; q = dict(q, id=k, key=f"{q['name']}:{m}"); s.spots[q["key"]] = q; s.spots.setdefault(q["name"], q)
         s.rig.width[:] = [n.d.get("width", 1.) for n in s.n]; s.rig.tempo[:] = [n.d.get("tempo", 1.) for n in s.n]; s.rig.stoop[:] = [n.d.get("stoop", 0.) for n in s.n]; s.rig.swing_amp[:] = [n.d.get("swing", 1.) for n in s.n]; s.events = []; s.player = None
-        for n in s.n: s._teleport(n, 0)
+        for n in s.n: s._teleport(n, next((k for k, e in enumerate(n.d["plan"]) if s.occ.get(s.spots[e[0]]["id"]) is None), 0))
         if "ting" in s.by: t = s.by["ting"]; t.fixed = np.array([36., 1.02, 26.]); s.rig.pos[t.i] = t.fixed; s.rig.yaw[t.i] = -.6; s.occ.pop(t.spot["id"], None)
         s.pvel = np.zeros(2)
         s.free = np.array([not hasattr(n, "fixed") for n in s.n]); s.rig.reset()
@@ -29,7 +29,7 @@ class Crowd:
         p = np.array(q["p"], float); f = np.array([math.sin(q["yaw"]), 0, math.cos(q["yaw"])]); return p + f * (.40 if q["kind"] in SIT else 0.)
 
     def _teleport(s, n, k):
-        e = n.d["plan"][k % len(n.d["plan"])]; q = s.spots[e[0]]; n.plan = k; n.spot = q; s.occ[q["id"]] = n.i; r = s.rig; r.pos[n.i] = s.stand(q); r.pos[n.i, 1] = q["p"][1]; r.yaw[n.i] = q["yaw"]; n.layer = 1 if q["p"][1] < -1 else 0; n.state = "act"; n.timer = s.rnd.uniform(*e[2]) * s.rnd.uniform(.25, 1); st = q["kind"] in SIT; r.sit[n.i] = float(st); r.seat[n.i] = q["h"] if q["kind"] == "sit" else .10; s.act[n.i].set(e[1])
+        e = n.d["plan"][k % len(n.d["plan"])]; q = s.spots[e[0]]; n.plan = k; n.spot = q; s.occ[q["id"]] = n.i; r = s.rig; r.pos[n.i] = s.stand(q); r.pos[n.i, 1] = q["p"][1]; r.yaw[n.i] = q["yaw"]; n.layer = 1 if q["p"][1] < -1 else 0; n.state = "act"; n.timer = s.rnd.uniform(*e[2]) * s.rnd.uniform(.25, 1); st = q["kind"] in SIT; r.sit[n.i] = float(st); r.seat[n.i] = q["h"] if q["kind"] == "sit" else .10; n.cur = e[1]; s.act[n.i].set(e[1])
 
     def _depart(s, n):
         """选择下一个日程点并寻路"""
@@ -49,6 +49,24 @@ class Crowd:
         if not s.nav.linked[q["id"]]: return []
         return s.nav.path(a, q["id"], n.i, avoid)
 
+    def set_plan(s, cid, plan, now=False):
+        """剧情改变日程：替换计划并尽快动身；now=True 直接到位（读档/结局）"""
+        n = s.by[cid]; n.d = dict(n.d, plan=list(plan))
+        if now:
+            if n.spot: s.occ.pop(n.spot["id"], None)
+            if n.goal: s.occ.pop(n.goal["id"], None)
+            s._teleport(n, 0); s.rig.reset(n.i)
+        else: n.plan = -1; n.timer = min(n.timer, 2.) if n.state == "act" else n.timer
+
+    def restore(s, cid, q):
+        """读档：回到日程点，或在存档位置继续走向下一个日程点"""
+        n = s.by[cid]
+        if hasattr(n, "fixed"): return
+        if n.spot: s.occ.pop(n.spot["id"], None)
+        P = n.d["plan"]; k = max(0, q[0]) % len(P); free = [j for j in range(len(P)) if s.occ.get(s.spots[P[(k + j) % len(P)][0]]["id"], n.i) == n.i]; s._teleport(n, (k + (free[0] if free else 0)) % len(P)); i = n.i
+        if q[5] in ("walk", "wait", "settle"): s.rig.pos[i] = q[1:4]; s.rig.yaw[i] = q[4]; s.rig.sit[i] = 0.; n.layer = 1 if q[2] < -1 else 0; n.goal = n.spot; n.spot = None; n.path, n.k = s._route(n, n.goal), 0; n.state = "walk" if n.path else "act"; n.spot = n.goal if not n.path else None; s.act[i].set(n.d["carry"] if n.path else n.cur); n.path or s._teleport(n, n.plan)
+        s.rig.reset(i)
+
     # ---------------------------------------------------------------- 主循环
     def update(s, dt, pl=None, pv=None, talking=None):
         """pl: 玩家位置(3) ；pv: 玩家速度(2)"""
@@ -67,9 +85,9 @@ class Crowd:
 
     def _act(s, n, a, dt):
         if hasattr(n, "fixed"): s.rig.pos[n.i] = n.fixed; s.rig.vel[n.i] = 0; return
-        r = s.rig; n.v = 0.; r.vel[n.i] = 0; q = n.spot; e = n.d["plan"][n.plan]; st = q["kind"] in SIT; r.sit[n.i] += ((1. if st else 0.) - r.sit[n.i]) * (1 - math.exp(-dt * 4)); s._turn(n, q["yaw"], dt); g = s.stand(q); d = g - r.pos[n.i]; d[1] = 0; L = math.hypot(d[0], d[2])
+        r = s.rig; n.v = 0.; r.vel[n.i] = 0; q = n.spot; st = q["kind"] in SIT; r.sit[n.i] += ((1. if st else 0.) - r.sit[n.i]) * (1 - math.exp(-dt * 4)); s._turn(n, q["yaw"], dt); g = s.stand(q); d = g - r.pos[n.i]; d[1] = 0; L = math.hypot(d[0], d[2])
         if L > 1e-3: r.pos[n.i] += d * min(1, dt * .7 / L if L > .05 else dt * 6)
-        act = e[1]
+        act = n.cur
         if q["name"].startswith("talk_"):                          # 搭档在场才聊天
             o = s.occ.get(s.spots[{"talk_a": "talk_a2", "talk_a2": "talk_a", "talk_b": "talk_b2", "talk_b2": "talk_b", "talk_c": "talk_c2", "talk_c2": "talk_c"}[q["name"]]]["id"]); n.partner = o if o is not None and s.n[o].state == "act" else None; act = "talk" if n.partner is not None else "text"
         a.set(act); n.timer -= dt
@@ -84,7 +102,7 @@ class Crowd:
         s._halt(n, dt); g = s.stand(n.goal); d = g - s.rig.pos[n.i]; d[1] = 0; L = math.hypot(d[0], d[2]); e = s._turn(n, n.goal["yaw"], dt, 2.8)
         if L > .01: s.rig.pos[n.i] += d * min(1, dt * .75 / L)
         n.timer += dt
-        if (e < .25 and L < .05) or n.timer > 4: q = n.spot = n.goal; n.state = "act"; P = n.d["plan"][n.plan]; n.timer = s.rnd.uniform(*P[2]); s.rig.seat[n.i] = q["h"] if q["kind"] == "sit" else .10; a.set(P[1])
+        if (e < .25 and L < .05) or n.timer > 4: q = n.spot = n.goal; n.state = "act"; P = n.d["plan"][n.plan]; n.timer = s.rnd.uniform(*P[2]); s.rig.seat[n.i] = q["h"] if q["kind"] == "sit" else .10; n.cur = P[1]; a.set(P[1])
 
     def _wait(s, n, a, dt):
         """路口等灯"""

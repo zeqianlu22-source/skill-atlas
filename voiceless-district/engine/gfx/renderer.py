@@ -48,13 +48,12 @@ class Renderer:
             t = s.ctx.depth_texture(sz); t.compare_func = "<="; t.filter = (moderngl.LINEAR, moderngl.LINEAR); t.repeat_x = t.repeat_y = False; return t, s.ctx.framebuffer(depth_attachment=t)
         m, r = s.q["moon"], s.q["sres"]; s.ms, s.msf = dt((m, m)); s.md, s.mdf = dt((m, m)); s.ps, s.psf = dt((r * 3, r * 2)); s.pd, s.pdf = dt((r * 3, r * 2)); [f.clear(depth=1.) for f in (s.msf, s.mdf, s.psf, s.pdf)]; s.spot_vp = np.tile(np.eye(4), (6, 1, 1)); s.moon_vp = np.eye(4)
 
-    def resize(s, size):
-        s.size = tuple(size); s._alloc()
+    def resize(s, size): s.size = tuple(size); s._alloc()
 
     def _alloc(s):
         k = s.q["scale"] * s.dyn; r = (max(320, int(s.size[0] * k) // 2 * 2), max(180, int(s.size[1] * k) // 2 * 2))
         if r == s.res: return
-        for o in getattr(s, "_own", []): o.release()
+        for o in getattr(s, "_own", [])[::-1]: o.release()
         s.res = r; s._own = own = []; ctx = s.ctx
         def tex(sz, c=4, d="f2", f=moderngl.LINEAR): t = ctx.texture(sz, c, dtype=d); t.filter = (f, f); t.repeat_x = t.repeat_y = False; own.append(t); return t
         def fbo(ts, dep=None): f = ctx.framebuffer(ts, dep); own.append(f); return f
@@ -64,6 +63,12 @@ class Renderer:
         s.bl = []; b = r
         for _ in range(s.q["bloom"]): b = (max(b[0] // 2, 2), max(b[1] // 2, 2)); t = tex(b); s.bl.append((t, fbo([t])))
         s.prev = None
+
+    def set_quality(s, name):
+        """运行中切换画质档：重建阴影贴图与中间目标，贴图各向异性即时生效"""
+        s.qname, s.q = name, dict(QUALITY[name], half=s.q["half"]); [o.release() for o in (s.msf, s.mdf, s.psf, s.pdf, s.ms, s.md, s.ps, s.pd)]; s._shadow_maps(); s.slot, s.slot_key, s.slot_dirty, s.moon_key = [-1] * 6, [None] * 6, [True] * 6, None; s.res = None
+        for t in (s.assets.tileA, s.assets.tileB, s.assets.sign, s.assets.ad, s.assets.hi, s.assets.lo, s.assets.nr): t.anisotropy = s.q["aniso"]
+        s._alloc()
 
     # ---------------------------------------------------------------- 灯光
     def _lights(s, cam, sc, vp, V, P):
